@@ -188,7 +188,7 @@ test('the desktop launcher opens editors and URLs, and keeps the startup editor 
     await add.click();
     await launcher.waitFor();
     assert.equal(await history.count(), 0);
-    assert.deepEqual(await modes(), ['cut', 'canvas', 'browser']);
+    assert.deepEqual(await modes(), ['cut', 'canvas', 'mastercopy', 'browser']);
     await search.fill('can');
     assert.deepEqual(await modes(), ['canvas']);
     await search.press('Enter');

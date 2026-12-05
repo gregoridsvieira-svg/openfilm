@@ -14,7 +14,7 @@ const own: Placed[] = readdirSync(PLUGINS, { withFileTypes: true }).filter((e) =
 });
 
 test('where the page has each workbench is what its manifest says: the cut opens a project, the canvas is kept, both are in a browser', () => {
-  assert.deepEqual(own.map((p) => p.workbench).sort(), ['browser', 'canvas', 'cut']);
+  assert.deepEqual(own.map((p) => p.workbench).sort(), ['browser', 'canvas', 'cut', 'mastercopy']);
   assert.deepEqual(own.filter((p) => p.start).map((p) => p.workbench), ['cut']);
   assert.deepEqual(own.filter((p) => p.view), [], 'none of those OpenFilm comes with is a view of another');
   assert.deepEqual(own.filter((p) => p.kept).map((p) => p.workbench), ['canvas']);

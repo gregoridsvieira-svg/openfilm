@@ -1,0 +1,64 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "mastercopy",
+  "version": "1.0.0",
+  "description": "Brings the team's lip sync, b-roll and edit pattern from the Master Copy panel into the open film.",
+  "author": { "name": "Master Copy" },
+  "license": "MIT",
+  "repository": "https://github.com/gregoridsvieira-svg/openfilm/tree/main/plugins/mastercopy",
+  "extensions": {
+    "dev.openfilm": {
+      "order": 6,
+      "on": true,
+      "icon": "film",
+      "title": {
+        "en": "Master Copy",
+        "pt": "Master Copy",
+        "zh-CN": "Master Copy",
+        "ja": "Master Copy",
+        "ko": "Master Copy",
+        "es": "Master Copy"
+      },
+      "summary": {
+        "en": "The team's speech and edit pattern land in the open film.",
+        "pt": "A fala e o padrão da equipe entram no filme aberto.",
+        "zh-CN": "团队的口播和剪辑规律写进打开的片子。",
+        "ja": "チームのセリフと編集の型を、開いている作品に入れる。",
+        "ko": "팀의 대사와 편집 패턴을 열린 영상에 넣습니다.",
+        "es": "El habla y el patrón del equipo entran en la película abierta."
+      },
+      "details": {
+        "en": "When to use it: the piece already has a lip sync on the panel and at least three edit patterns.\nWhat it writes: film.html, assets and captions.vtt in the open project.\nWhat it asks: a connection to painel.mastercopy.online, approved in the browser.",
+        "pt": "Quando usar: a peça já tem lip sync no painel e pelo menos três padrões.\nO que grava: film.html, assets e captions.vtt no projeto aberto.\nO que pede: conexão com painel.mastercopy.online, aprovada no navegador.",
+        "zh-CN": "什么时候用：这条片子在面板上已有口播，并且至少有三条剪辑规律。\n它写入什么：打开的项目里的 film.html、assets 和 captions.vtt。\n它要求什么：连接 painel.mastercopy.online，并在浏览器里批准。",
+        "ja": "使うとき：パネルにリップシンクがあり、編集の型が少なくとも三つあるとき。\n書き込むもの：開いているプロジェクトの film.html、assets、captions.vtt。\n求めるもの：painel.mastercopy.online への接続。ブラウザで承認する。",
+        "ko": "언제 쓰나요: 패널에 립싱크가 있고 편집 패턴이 세 개 이상일 때.\n기록하는 것: 열린 프로젝트의 film.html, assets, captions.vtt.\n필요한 것: painel.mastercopy.online 연결. 브라우저에서 승인합니다.",
+        "es": "Cuándo usarlo: la pieza ya tiene lip sync en el panel y al menos tres patrones.\nQué escribe: film.html, assets y captions.vtt en el proyecto abierto.\nQué pide: conexión con painel.mastercopy.online, aprobada en el navegador."
+      },
+      "about": "the team's lip sync, b-roll and edit pattern, written into the open film",
+      "category": "edit",
+      "difficulty": 2,
+      "ease": 4,
+      "cost": "free",
+      "audience": {
+        "en": "People who edit the team's ads",
+        "pt": "Quem edita os anúncios da equipe",
+        "zh-CN": "剪团队广告的人",
+        "ja": "チームの広告を編集する人",
+        "ko": "팀 광고를 편집하는 사람",
+        "es": "Quien edita los anuncios del equipo"
+      },
+      "workbench": "mastercopy",
+      "permissions": {
+        "network": {
+          "domains": ["painel.mastercopy.online"],
+          "why": "Lists the team's speeches and asks the panel for the edit."
+        },
+        "files": {
+          "patterns": ["film.html", "assets/**", "captions.vtt"],
+          "why": "Writes the finished edit into the open film."
+        }
+      }
+    }
+  }
+}
