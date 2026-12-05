@@ -144,7 +144,7 @@ const unpacked = nodeProgramFiles(stage, NODE_ENTRIES);
 
 /* 3. the app */
 const builder = require('electron-builder');
-const appId = preview ? 'dev.openfilm.desktop.preview' : 'dev.openfilm.desktop';
+const appId = preview ? 'online.mastercopy.desktop.preview' : 'online.mastercopy.desktop';
 const electronVersion = require('electron/package.json').version;
 const env = unsigned || win ? { CSC_IDENTITY_AUTO_DISCOVERY: 'false' } : { APPLE_KEYCHAIN_PROFILE: NOTARY_PROFILE, APPLE_TEAM_ID: TEAM_ID };
 Object.assign(process.env, env);

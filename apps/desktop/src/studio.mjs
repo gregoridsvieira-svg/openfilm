@@ -92,7 +92,7 @@ async function takeOver(home, log) {
 function fork({ port, env, secrets = null, onOpen, onBrowser, onAsk, onRelease, log }) {
   return new Promise((resolve, reject) => {
     const child = utilityProcess.fork(ENTRY, [], {
-      serviceName: 'OpenFilm Studio',
+      serviceName: 'Master Copy Studio',
       env: { ...env, ...nodeProxyVariables(env), OPENFILM_STUDIO_PORT: String(port) },
       stdio: 'pipe',
     });

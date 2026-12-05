@@ -72,7 +72,7 @@ export default class MasterCopyPainel extends HTMLElement {
       return;
     }
     const nav = el('nav', 'display:flex;gap:4px;flex-wrap:wrap;padding:8px 10px;');
-    for (const [id, rotulo] of [['lipsyncs', 'Lip syncs'], ['midias', 'B-rolls'], ['sons', 'Sons'], ['padrao', this.base ? `Padrão ${prontas}/3` : 'Padrão']] as const) {
+    for (const [id, rotulo] of [['lipsyncs', 'Falas'], ['midias', 'Imagens'], ['sons', 'Sons'], ['padrao', this.base ? `Padrão ${prontas}/3` : 'Padrão']] as const) {
       const b = botao(rotulo, () => { this.aba = id; this.busca = ''; this.desenhar(); void this.lista(); });
       if (this.aba === id) b.style.fontWeight = '600';
       nav.append(b);
@@ -92,7 +92,7 @@ export default class MasterCopyPainel extends HTMLElement {
     lista.id = 'mc-lista';
     this.append(lista);
     const rodape = el('footer', 'display:flex;gap:8px;align-items:center;padding:8px 10px;');
-    rodape.append(text(`${this.base ? (this.base.criativo?.codigo || `Lip sync ${this.base.id}`) : 'Sem fala'}${arquivos ? ` · ${arquivos} arquivo${arquivos > 1 ? 's' : ''}` : ''}`, 'flex:1;opacity:.7;'));
+    rodape.append(text(`${this.base ? (this.base.criativo?.codigo || `Fala ${this.base.id}`) : 'Sem fala'}${arquivos ? ` · ${arquivos} arquivo${arquivos > 1 ? 's' : ''}` : ''}`, 'flex:1;opacity:.7;'));
     const gerar = botao(this.passo || (!this.base ? 'Escolha a fala' : faltam ? `Faltam ${faltam}` : 'Gerar edição'), () => { void this.gerar(); });
     gerar.disabled = !this.base || faltam > 0 || !!this.passo;
     rodape.append(gerar);
@@ -120,7 +120,7 @@ export default class MasterCopyPainel extends HTMLElement {
         const ativo = this.aba === 'lipsyncs' ? this.base?.id === item.id : id != null && marcado.has(id);
         const linha = el('div', `display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:6px;${ativo ? 'background:color-mix(in srgb, currentColor 8%, transparent);' : ''}`);
         const txt = el('div', 'flex:1;min-width:0;');
-        txt.append(text(this.aba === 'lipsyncs' ? (item as Fala).criativo?.codigo || `Lip sync ${item.id}` : item.nome, 'display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;'));
+        txt.append(text(this.aba === 'lipsyncs' ? (item as Fala).criativo?.codigo || `Fala ${item.id}` : item.nome, 'display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;'));
         txt.append(text(this.aba === 'lipsyncs' ? (item as Fala).texto : (item.resumo || item.categoria || item.tipo || ''), 'display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.7;'));
         linha.append(txt, botao(ativo ? 'Na edição' : 'Usar', () => {
           if (this.aba === 'lipsyncs') { this.base = item as Fala; this.midias.clear(); this.sons.clear(); this.refs = []; void this.referencias(); }
@@ -133,7 +133,7 @@ export default class MasterCopyPainel extends HTMLElement {
   }
 
   private padrao(caixa: HTMLElement): void {
-    if (!this.base) { caixa.append(text('Escolha a fala em Lip syncs. O padrão é do nicho dela.', 'opacity:.7;padding:8px;')); return; }
+    if (!this.base) { caixa.append(text('Escolha a fala em Falas. O padrão é do nicho dela.', 'opacity:.7;padding:8px;')); return; }
     const topo = el('div', 'display:flex;gap:8px;align-items:center;padding:6px 8px;');
     const input = document.createElement('input');
     input.type = 'file';
@@ -145,7 +145,7 @@ export default class MasterCopyPainel extends HTMLElement {
     for (const r of this.refs) {
       const linha = el('div', 'display:flex;gap:8px;align-items:center;padding:6px 8px;');
       const txt = el('div', 'flex:1;min-width:0;');
-      const origem = r.origem === 'aprendida' ? 'Aprendido' : r.origem === 'computador' ? 'Agora' : 'Swipe';
+      const origem = r.origem === 'aprendida' ? 'Aprendido' : r.origem === 'computador' ? 'Agora' : 'Painel';
       txt.append(text(`${origem} · ${r.nome || r.ref || ''}`, 'display:block;font-weight:600;'), text(r.estado === 'decupando' ? 'Decupando o ritmo.' : (r.frase || r.erro || ''), 'display:block;opacity:.7;'));
       linha.append(txt);
       if (r.origem !== 'painel' && r.ref && this.base) {

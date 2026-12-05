@@ -1990,7 +1990,7 @@ export const es: Words = {
       source: 'Se ejecuta desde el código fuente: git pull lo actualiza.',
       off: 'Aquí no se buscan actualizaciones (OPENFILM_NO_UPDATE_CHECK).',
       never: 'Aún no se ha comprobado.',
-      inApp: 'Studio se actualiza con la app de escritorio: OpenFilm → Check for Updates…',
+      inApp: 'Studio se actualiza con la app de escritorio: Master Copy → Check for Updates…',
       howTitle: 'Actualizar',
       how: 'Pulsa Actualizar, ejecuta esto o pídele a tu agente que actualice OpenFilm: Studio se reinicia con la nueva versión.',
       appOff: 'Esta versión se ejecuta desde el código fuente y no se actualiza sola; la app instalada sí.',

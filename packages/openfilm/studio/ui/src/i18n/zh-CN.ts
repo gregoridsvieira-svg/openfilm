@@ -2016,7 +2016,7 @@ export const zhCN: Words = {
       source: '从源码运行：用 git pull 更新。',
       off: '这里关闭了更新检查（OPENFILM_NO_UPDATE_CHECK）。',
       never: '还没有检查过。',
-      inApp: 'Studio 随桌面端一起更新：OpenFilm → Check for Updates…',
+      inApp: 'Studio 随桌面端一起更新：Master Copy → Check for Updates…',
       howTitle: '更新',
       how: '点「更新」，或运行这条命令，或让你的智能体更新 OpenFilm：Studio 会以新版本重新启动。',
       appOff: '这是从源码运行的开发版，不会自动更新；安装的正式版会自己更新。',

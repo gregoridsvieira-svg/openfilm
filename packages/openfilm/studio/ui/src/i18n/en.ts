@@ -2017,7 +2017,7 @@ export const en = {
       source: 'Running from source: git pull updates it.',
       off: 'Update checks are off here (OPENFILM_NO_UPDATE_CHECK).',
       never: 'Not checked yet.',
-      inApp: 'Updates come with the desktop app: OpenFilm → Check for Updates…',
+      inApp: 'Updates come with the desktop app: Master Copy → Check for Updates…',
       howTitle: 'Update',
       how: 'Click Update, run this, or ask your agent to update OpenFilm: Studio restarts on the new version.',
       appOff: "This build runs from source and doesn't update itself; the installed app does.",

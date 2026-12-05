@@ -579,7 +579,7 @@ function offlineStudioReport() {
     recent = ['The local problem log could not be read.'];
   }
   return [
-    `OpenFilm ${app.getVersion()} (${FLAVOR}) · ${process.platform} ${process.arch} · Electron ${process.versions.electron}`,
+    `Master Copy ${app.getVersion()} (${FLAVOR}) · ${process.platform} ${process.arch} · Electron ${process.versions.electron}`,
     `Report copied at ${new Date().toISOString()}`,
     `Studio utility process: ${studio?.child.pid == null ? 'not running' : 'present'}`,
     '',
@@ -611,11 +611,11 @@ async function openProjectFolder() {
 
 /** What the app asks before an agent changes something in a connected service (connectors.mjs `confirm`). */
 const CONNECTOR_ASK = {
-  en: { message: 'Let the agent use “{tool}” in {name}?', detail: 'It may change what you have in {name}.', once: 'Allow once', always: 'Allow while OpenFilm is open', no: 'Don’t allow' },
+  en: { message: 'Let the agent use “{tool}” in {name}?', detail: 'It may change what you have in {name}.', once: 'Allow once', always: 'Allow while Master Copy is open', no: 'Don’t allow' },
   'zh-CN': { message: '允许智能体在 {name} 里使用「{tool}」吗？', detail: '这会改动你在 {name} 里的内容。', once: '允许一次', always: '本次打开期间都允许', no: '不允许' },
-  ja: { message: 'エージェントに {name} の「{tool}」を使わせますか？', detail: '{name} の中身が変わることがあります。', once: '今回だけ許可', always: 'OpenFilm を開いている間は許可', no: '許可しない' },
-  ko: { message: '에이전트가 {name}에서 「{tool}」을(를) 쓰도록 허용할까요?', detail: '{name}에 있는 내용이 바뀔 수 있습니다.', once: '이번만 허용', always: 'OpenFilm이 열려 있는 동안 허용', no: '허용 안 함' },
-  es: { message: '¿Dejar que el agente use «{tool}» en {name}?', detail: 'Puede cambiar lo que tienes en {name}.', once: 'Permitir una vez', always: 'Permitir mientras OpenFilm esté abierto', no: 'No permitir' },
+  ja: { message: 'エージェントに {name} の「{tool}」を使わせますか？', detail: '{name} の中身が変わることがあります。', once: '今回だけ許可', always: 'Master Copy を開いている間は許可', no: '許可しない' },
+  ko: { message: '에이전트가 {name}에서 「{tool}」을(를) 쓰도록 허용할까요?', detail: '{name}에 있는 내용이 바뀔 수 있습니다.', once: '이번만 허용', always: 'Master Copy가 열려 있는 동안 허용', no: '허용 안 함' },
+  es: { message: '¿Dejar que el agente use «{tool}» en {name}?', detail: 'Puede cambiar lo que tienes en {name}.', once: 'Permitir una vez', always: 'Permitir mientras Master Copy esté abierto', no: 'No permitir' },
 };
 
 /* the own key, sealed with the system's keychain where there is one (macOS Keychain, Windows DPAPI) */
@@ -1194,7 +1194,7 @@ async function start() {
       const page = views.get(tabs?.byProject(projectId)?.id ?? '')?.webContents;
       if (page && !page.isDestroyed()) page.send('desktop:browser:show', { projectId });
     },
-    may: () => (browserOn() ? null : 'The browser is off in OpenFilm: the person turns the Browser plugin on in Community › Added (in the OpenFilm menu). Ask them to, if you need it.'),
+    may: () => (browserOn() ? null : 'The browser is off in Master Copy: the person turns the Browser plugin on in Community › Added (in the Master Copy menu). Ask them to, if you need it.'),
     askToSend: (ask) => browser?.askToSend(ask) ?? Promise.resolve(false),
     log: (line) => log(`${line}\n`),
   });
@@ -1204,7 +1204,7 @@ async function start() {
   const browserDoorFor = async (/** @type {import('electron').WebContents} */ sender, /** @type {string} */ agent) => {
     const projectId = tabs?.get(tabOf(sender) ?? '')?.projectId;
     if (!projectId || !browserOn()) return null;
-    const given = await door.doorFor(projectId, AGENTS[agent]?.label ?? (agent === 'openfilm' || agent === 'byok' ? 'OpenFilm' : agent));
+    const given = await door.doorFor(projectId, AGENTS[agent]?.label ?? (agent === 'openfilm' || agent === 'byok' ? 'Master Copy' : agent));
     agentDoors.add(new URL(given.url).origin);
     return given;
   };
@@ -1217,7 +1217,7 @@ async function start() {
     const projectId = tabs?.get(tabOf(sender) ?? '')?.projectId;
     if (!projectId || !studio) return null;
     const door = await studioApi(`/api/mcp/door?project=${encodeURIComponent(projectId)}`);
-    return { name: 'openfilm', title: 'OpenFilm', type: 'http', url: door.url, headers: door.headers };
+    return { name: 'openfilm', title: 'Master Copy', type: 'http', url: door.url, headers: door.headers };
   };
   /* the bench (bench/browser-agent.test.mjs) reaches a project's door as an agent's session is given it */
   if (FLAVOR === 'bench') {
@@ -1480,7 +1480,7 @@ app.on('activate', () => focusWindow());
 app.on('window-all-closed', () => app.quit());
 app.on('child-process-gone', (_event, details) => {
   if (quitting || details.type !== 'Utility' || details.reason === 'clean-exit') return;
-  if (details.name !== 'OpenFilm Studio' && details.serviceName !== 'OpenFilm Studio') return;
+  if (details.name !== 'Master Copy Studio' && details.serviceName !== 'Master Copy Studio') return;
   const { reason, exitCode, systemErrorCode } = details;
   studioProblem('Electron utility process', `Studio process lost (${reason}, ${exitCode}${systemErrorCode == null ? '' : `, system error ${systemErrorCode}`})`, String(exitCode));
 });

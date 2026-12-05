@@ -3,8 +3,8 @@
   "version": "0.5.3",
   "private": true,
   "type": "module",
-  "productName": "OpenFilm",
-  "description": "OpenFilm for desktop: Studio, with a chat beside it for Claude Code and Codex.",
+  "productName": "Master Copy",
+  "description": "Master Copy para o computador: o editor, com o painel da equipe.",
   "main": "src/boot.mjs",
   "scripts": {
     "start": "node scripts/start.mjs",

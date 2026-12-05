@@ -24,13 +24,13 @@ import { fileURLToPath } from 'node:url';
 const packaged = Boolean(process.versions.electron) && !process.defaultApp;
 
 export const FLAVORS = Object.freeze({
-  release: { productName: 'OpenFilm', bundleId: 'dev.openfilm.desktop', studioPort: 4747, studioHome: null, library: null, sharedHome: null },
+  release: { productName: 'Master Copy', bundleId: 'online.mastercopy.desktop', studioPort: 4747, studioHome: null, library: null, sharedHome: null },
   preview: {
-    productName: 'OpenFilm Preview', bundleId: 'dev.openfilm.desktop.preview', studioPort: 4777,
+    productName: 'Master Copy Preview', bundleId: 'online.mastercopy.desktop.preview', studioPort: 4777,
     studioHome: join(homedir(), '.openfilm-preview'), library: null, sharedHome: join(homedir(), '.openfilm'),
   },
   dev: {
-    productName: 'OpenFilm Dev', bundleId: 'dev.openfilm.desktop.dev', studioPort: 4757,
+    productName: 'Master Copy Dev', bundleId: 'online.mastercopy.desktop.dev', studioPort: 4757,
     studioHome: join(homedir(), '.openfilm-dev'), library: null, sharedHome: join(homedir(), '.openfilm'),
   },
 });
@@ -49,14 +49,14 @@ export function devIdentity(lane) {
   let hash = 0;
   for (const c of lane) hash = (hash * 31 + c.charCodeAt(0)) >>> 0;
   return Object.freeze({
-    productName: `OpenFilm Dev ${lane}`, bundleId: `dev.openfilm.desktop.dev.${lane}`, studioPort: 4800 + (hash % 66) * 3,
+    productName: `Master Copy Dev ${lane}`, bundleId: `online.mastercopy.desktop.dev.${lane}`, studioPort: 4800 + (hash % 66) * 3,
     studioHome: join(homedir(), `.openfilm-dev-${lane}`), library: null, sharedHome: join(homedir(), '.openfilm'),
   });
 }
 
 const benchDir = process.env.OPENFILM_BENCH_DIR ?? '';
 const BENCH = Object.freeze({
-  productName: 'OpenFilm Bench', bundleId: 'dev.openfilm.desktop.bench', studioPort: 4767,
+  productName: 'Master Copy Bench', bundleId: 'online.mastercopy.desktop.bench', studioPort: 4767,
   studioHome: join(benchDir, 'home'), library: join(benchDir, 'projects'), sharedHome: null, userData: join(benchDir, 'data'),
 });
 

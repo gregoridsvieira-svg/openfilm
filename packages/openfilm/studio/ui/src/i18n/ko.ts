@@ -1984,7 +1984,7 @@ export const ko: Words = {
       source: '소스에서 실행 중입니다. git pull로 업데이트하세요.',
       off: '여기서는 업데이트 확인이 꺼져 있습니다(OPENFILM_NO_UPDATE_CHECK).',
       never: '아직 확인하지 않았습니다.',
-      inApp: 'Studio는 데스크톱 앱과 함께 업데이트됩니다: OpenFilm → Check for Updates…',
+      inApp: 'Studio는 데스크톱 앱과 함께 업데이트됩니다: Master Copy → Check for Updates…',
       howTitle: '업데이트',
       how: '"업데이트"를 누르거나, 이 명령을 실행하거나, 에이전트에게 OpenFilm 업데이트를 맡기세요. Studio가 새 버전으로 다시 시작됩니다.',
       appOff: '소스에서 실행 중인 개발 빌드라 자동으로 업데이트되지 않습니다. 설치된 앱은 자동으로 업데이트됩니다.',

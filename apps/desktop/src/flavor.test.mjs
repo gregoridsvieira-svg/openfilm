@@ -44,7 +44,7 @@ test('a lane of the dev app shares nothing but the library with the dev app or a
     assert.notEqual(sound.studioHome, other.studioHome);
     assert.ok(Math.abs(sound.studioPort - other.studioPort) >= 3, 'a Studio uses its port and the two after it');
   }
-  assert.equal(sound.productName, 'OpenFilm Dev sound');
+  assert.equal(sound.productName, 'Master Copy Dev sound');
   assert.equal(sound.library, null);
   assert.equal(sound.sharedHome, join(homedir(), '.openfilm'));
 });

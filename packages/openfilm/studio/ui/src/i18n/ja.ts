@@ -1990,7 +1990,7 @@ export const ja: Words = {
       source: 'ソースから実行中です。git pull で更新します。',
       off: 'ここではアップデートの確認がオフです（OPENFILM_NO_UPDATE_CHECK）。',
       never: 'まだ確認していません。',
-      inApp: 'Studio はデスクトップアプリと一緒に更新されます：OpenFilm → Check for Updates…',
+      inApp: 'Studio はデスクトップアプリと一緒に更新されます：Master Copy → Check for Updates…',
       howTitle: 'アップデート',
       how: '「アップデート」をクリックするか、このコマンドを実行するか、エージェントに OpenFilm のアップデートを頼んでください。Studio が新しいバージョンで再起動します。',
       appOff: 'ソースから実行している開発版のため自動では更新されません。インストール版は自動で更新されます。',
