@@ -28,7 +28,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
 <body>
 <div class="palco"><div class="t">TEXTO</div></div>
 <script type="module">
-window.film = { frame() {} };
+/* do tamanho da caixa do texto: o clipe põe só left e top (width: 960px; height: 300px) */
+window.film = { frame() {}, width: 960, height: 300 };
 </script>
 </body>
 </html>

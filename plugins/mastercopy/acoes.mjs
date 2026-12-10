@@ -169,7 +169,9 @@ export function textoDoContexto(/** @type {any} */ ctx, /** @type {{ versao: str
   L.push(`Formato: ${ctx.formato === '4x5' ? '1080×1350 (4:5)' : ctx.formato === '1x1' ? '1080×1080 (1:1)' : '1080×1920 (9:16)'}${ctx.nicho?.nome ? ` · nicho ${ctx.nicho.nome}` : ''}${c?.oferta ? ` · oferta ${c.oferta}` : ''}${c?.avatar ? ` · avatar ${c.avatar}` : ''}${seg(f.duracao) ? ` · ${seg(f.duracao)}` : ''}`);
   L.push(`Trazer a fala: mastercopy trazer com {"tipo":"lipsync","id":${f.id}}`);
   L.push('', '## Copy', t(ctx.copy, 6000));
-  if (ctx.contexto) L.push('', t(ctx.contexto, 600));
+  /* o painel manda a copy junto do aviso de decupagem: aqui só o que a copy ainda não disse */
+  const extra = String(ctx.contexto ?? '').replace(String(ctx.copy ?? '').trim(), '').trim();
+  if (extra) L.push('', t(extra, 600));
   const b = linhasBriefing(ctx.briefing);
   if (b.length) L.push('', '## Briefing de edição desta peça (vale mais que o padrão do nicho; a fala real manda nos tempos)', ...b);
   const r = linhasReferencias(ctx.referencias);
