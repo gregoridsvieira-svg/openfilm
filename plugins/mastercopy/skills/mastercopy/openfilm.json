@@ -11,16 +11,16 @@
     "es": "Master Copy"
   },
   "summary": {
-    "en": "The team's speech and edit pattern, written into the open film.",
-    "pt": "A fala e o padrão da equipe, gravados no filme aberto.",
+    "en": "The team's ad edit: the agent reads the panel and builds it on the timeline, in view.",
+    "pt": "A edição das peças do time: o agente lê o painel e monta na timeline, à vista.",
     "zh-CN": "团队的口播和剪辑规律，写进打开的片子。",
     "ja": "チームのセリフと編集の型を、開いている作品に入れる。",
     "ko": "팀의 대사와 편집 패턴을 열린 영상에 넣습니다.",
     "es": "El habla y el patrón del equipo, escritos en la película abierta."
   },
   "details": {
-    "en": "When it is used: the piece already has a lip sync on the panel and the person asks for the edit.\nWhat it teaches: use the Master Copy workbench. It writes film.html. Do not rewrite the speech track unless asked.",
-    "pt": "Quando usar: a peça já tem lip sync no painel e a pessoa pede a edição.\nO que ensina: usar a bancada Master Copy. Ela grava film.html. Não reescreva a faixa da fala, a menos que peçam.",
+    "en": "When it is used: the piece has a lip sync on the panel and the person asks for the edit or a change.\nWhat it teaches: read the panel's context (copy, briefing, references, measured results, the team's rules), bring the speech, b-roll and sounds, and build in steps, saving film.html after each: speech and captions, cuts, b-roll in the team's layouts, zooms, texts and turns, sounds, music, check.",
+    "pt": "Quando usar: a peça tem lip sync no painel e a pessoa pede a edição ou um ajuste.\nO que ensina: ler o contexto do painel (copy, briefing, referências, resultado medido, instruções do time), trazer a fala, os b-rolls e os sons, e montar em passos gravando o film.html a cada um: fala e legenda, cortes, b-roll com os modos do time, zooms, textos e viradas, sons, trilha, conferir.",
     "zh-CN": "什么时候用：这条片子在面板上已有口播，而且有人要求生成剪辑。\n它教什么：用 Master Copy 工作台。它写入 film.html。除非有人要求，不要改口播轨。",
     "ja": "使うとき：パネルにリップシンクがあり、編集を頼まれたとき。\n教えること：Master Copy の作業台を使う。film.html を書く。頼まれない限り、セリフのトラックは書き換えない。",
     "ko": "언제 쓰나요: 패널에 립싱크가 있고 편집을 요청받았을 때.\n무엇을 알려 주나요: Master Copy 작업대를 씁니다. film.html을 기록합니다. 요청받지 않으면 대사 트랙을 다시 쓰지 않습니다.",

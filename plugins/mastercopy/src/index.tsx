@@ -1,4 +1,4 @@
-import { pluginApi } from 'openfilm/studio';
+import { appHost, pluginApi } from 'openfilm/studio';
 
 const api = pluginApi('mastercopy');
 
@@ -110,9 +110,13 @@ export default class MasterCopyPainel extends HTMLElement {
     this.append(lista);
     const rodape = el('footer', 'mc-rodape');
     rodape.append(text(`${this.base ? (this.base.criativo?.codigo || `Fala ${this.base.id}`) : 'Sem fala'}${arquivos ? ` · ${arquivos} arquivo${arquivos > 1 ? 's' : ''}` : ''}`, 'mc-status'));
-    const gerar = botao(this.passo || (!this.base ? 'Escolha a fala' : faltam ? `Faltam ${faltam}` : 'Gerar edição'), () => { void this.gerar(); }, 'mc-btn-primary');
+    /* a edição é do agente do chat: ele lê o painel e monta na timeline, à vista */
+    const agente = botao(!this.base ? 'Escolha a fala' : 'Editar com o agente', () => { this.pedirAoAgente(); }, 'mc-btn-primary');
+    agente.disabled = !this.base || !!this.passo;
+    const gerar = botao(this.passo || (faltam ? `Plano do servidor (faltam ${faltam})` : 'Plano do servidor'), () => { void this.gerar(); });
     gerar.disabled = !this.base || faltam > 0 || !!this.passo;
-    rodape.append(gerar);
+    gerar.title = 'O plano pronto do painel, gravado de uma vez. A edição pelo agente é a principal.';
+    rodape.append(gerar, agente);
     this.append(rodape);
     if (this.aba === 'padrao') this.padrao(lista);
     else void this.lista();
@@ -314,6 +318,19 @@ export default class MasterCopyPainel extends HTMLElement {
     this.base = null;
     this.codigo = '';
     this.desenhar();
+  }
+
+  /** Escreve o pedido no chat ao lado, com a fala e o que a pessoa marcou aqui. A pessoa envia. */
+  private pedirAoAgente(): void {
+    if (!this.base) return;
+    const ask = (appHost as unknown as { ask?: (r: { text: string; refs: unknown[] }) => void } | null)?.ask;
+    if (!ask) { this.erro = 'O chat do editor não está aberto nesta janela.'; this.desenhar(); return; }
+    const partes = [`Monte a edição da fala ${this.base.id}${this.base.criativo?.codigo ? ` (criativo ${this.base.criativo.codigo})` : ''} com o Master Copy.`];
+    if (this.midias.size) partes.push(`Use estas mídias que separei: ${[...this.midias].map((id) => `drive:${id}`).join(', ')}.`);
+    if (this.sons.size) partes.push(`E estes sons: ${[...this.sons].map((id) => `drive:${id}`).join(', ')}.`);
+    const refs = this.refs.filter((r) => this.naPartitura(r)).map((r) => r.nome || r.ref).filter(Boolean);
+    if (refs.length) partes.push(`Siga a partitura destas referências: ${refs.join('; ')}.`);
+    ask({ text: partes.join(' '), refs: [] });
   }
 
   private async gerar(): Promise<void> {

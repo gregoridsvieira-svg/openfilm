@@ -46,8 +46,8 @@ export function criarApi(conexao, f = fetch) {
       const r = await f(url(caminho), { method: "POST", headers: cabecalhos(), body: fd });
       return resposta(r);
     },
-    async baixar(caminho, destino) {
-      if (fs.existsSync(destino) && fs.statSync(destino).size > 0) return destino;
+    async baixar(caminho, destino, { substituir = false } = {}) {
+      if (!substituir && fs.existsSync(destino) && fs.statSync(destino).size > 0) return destino;
       if (!/^\/api\/desktop\/arquivo\/(lipsync|audio|avatar|drive|miniatura|geracao|fala-capa|peca-capa)\/\d+$/.test(caminho)) throw new ErroPainel("Arquivo fora do acervo do painel.", 400);
       const r = await f(url(caminho), { headers: { ...cabecalhos(), Accept: "*/*" } });
       if (!r.ok || !r.body) {

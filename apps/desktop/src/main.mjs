@@ -24,7 +24,7 @@ import { startWindowStudio } from './studio.mjs';
 import { studioSecrets } from './studio-secrets.mjs';
 import { CHAT_MIN, STUDIO_MIN, WINDOW_MIN, placeOnDisplays, readWindowState, writeWindowState } from './window-state.mjs';
 import { createPagePresentation, keepPainted, paintPage, preparePage, revealPage, syncPagePointer } from './page-presentation.mjs';
-import { chavePrecisa, createPainel, esquecerChave, guardarChave, pedirEdicao } from './superficie.mjs';
+import { chavePrecisa, createPainel, esquecerChave, guardarChave, pedidoDeEdicao } from './superficie.mjs';
 import { closeTabOrWindow, keepWindowOnClose, quitAfterStudio } from './window-lifecycle.mjs';
 import { appLanguage } from './i18n/language.mjs';
 import { PAGE_FAILURE_WORDS } from './i18n/page-failure.mjs';
@@ -289,10 +289,10 @@ ipcMain.handle('desktop:painel-saiu', (event) => {
 ipcMain.handle('desktop:editar', async (event, dados) => {
   if (!fromPainel(event)) return { ok: false };
   if (!contaLiberada) throw new Error('Entre no Master Copy para editar.');
-  const id = Number(dados?.criativo_id);
-  if (!id) { aplicarSuperficie('editor'); return { ok: true }; }
-  await pedirEdicao(id);
+  /* a edição é do agente do chat do editor: o pedido vai para o chat, à vista, e a pessoa envia */
   aplicarSuperficie('editor');
+  const texto = pedidoDeEdicao(dados);
+  if (texto) activeView()?.webContents.send('desktop:pedir', { text: texto });
   return { ok: true };
 });
 

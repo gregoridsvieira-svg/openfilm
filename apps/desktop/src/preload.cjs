@@ -22,6 +22,8 @@ contextBridge.exposeInMainWorld('openfilmNative', {
   /* Copy or Editor: the copy panel is the other page of this window */
   superficie: {
     painel: (caminho) => ipcRenderer.invoke('desktop:superficie', { qual: 'painel', caminho: typeof caminho === 'string' ? caminho : null }),
+    /* o botão Editor do painel: o pedido de edição vai para o chat deste editor */
+    onPedir: on('desktop:pedir'),
   },
   pathForFile: (file) => { try { return webUtils.getPathForFile(file); } catch { return ''; } },
   revealPath: (path) => ipcRenderer.invoke('desktop:reveal', String(path)),

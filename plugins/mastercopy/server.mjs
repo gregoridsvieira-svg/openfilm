@@ -37,8 +37,10 @@ function enviarLocal(res, req, arquivo) {
 }
 
 export default (studio) => {
+  /* lida a cada pedido: entrar no painel dentro do app (preload-painel) grava a chave e já vale aqui */
   let conexao = lerConexao();
-  const api = criarApi(() => conexao);
+  const atual = () => (conexao = lerConexao());
+  const api = criarApi(atual);
   const cache = path.join(process.env.APPDATA || path.join(os.homedir(), '.config'), 'mastercopy-openfilm', 'cache');
   void garantirPastas();
 
@@ -65,8 +67,8 @@ export default (studio) => {
 
   return {
     'GET /estado': async () => {
-      const base = estadoDe(conexao);
-      if (!conexao.token) return base;
+      const base = estadoDe(atual());
+      if (!atual().token) return base;
       try {
         const eu = await api.get('/api/desktop/eu');
         return { ...base, usuario: eu?.usuario?.nome ?? base.usuario, equipe: eu?.equipe?.nome ?? base.equipe, email: eu?.usuario?.email ?? null };
@@ -80,7 +82,7 @@ export default (studio) => {
     },
 
     'GET /modelos': async () => {
-      if (!conexao.token) throw new studio.HttpError(401, 'Conecte o painel.');
+      if (!atual().token) throw new studio.HttpError(401, 'Conecte o painel.');
       try { return await api.get('/api/desktop/modelos'); } catch (e) { falha(e); }
     },
 
@@ -111,12 +113,12 @@ export default (studio) => {
     },
 
     'GET /drive': async () => {
-      if (!conexao.token) throw new studio.HttpError(401, 'Conecte o painel.');
+      if (!atual().token) throw new studio.HttpError(401, 'Conecte o painel.');
       try { return await api.get('/api/desktop/drive'); } catch (e) { falha(e); }
     },
 
     'GET /projects/:project/drive': async () => {
-      if (!conexao.token) throw new studio.HttpError(401, 'Conecte o painel.');
+      if (!atual().token) throw new studio.HttpError(401, 'Conecte o painel.');
       try { return await api.get('/api/desktop/drive'); } catch (e) { falha(e); }
     },
 

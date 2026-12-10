@@ -522,6 +522,10 @@ export const host: StudioHost = {
   ask: (request) => { setChatOpen(true); asked.set({ ...request, refs: request.refs.map(toChat) }); },
 };
 (window as unknown as { openfilmHost: StudioHost }).openfilmHost = host;
+/* o botão Editor do painel (Master Copy): o pedido entra no chat, à vista, e a pessoa envia */
+(native as unknown as { superficie?: { onPedir?: (listener: (r: { text?: string }) => void) => () => void } }).superficie?.onPedir?.((r) => {
+  if (typeof r?.text === 'string' && r.text.trim()) host.ask?.({ text: r.text.slice(0, 2000), refs: [] });
+});
 
 /* the layout the app kept: the panel starts as it was, before Studio first reads it */
 const ready = hello.then((h) => {

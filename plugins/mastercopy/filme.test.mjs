@@ -49,7 +49,7 @@ test("o plano vira faixas: legenda e b-roll por cima da fala", () => {
     return n;
   });
   assert.match(filme.html, /viewport" content="width=1080, height=1920"/);
-  assert.ok(filme.html.indexOf("captions.vtt") < filme.html.indexOf("cravo.jpg"));
+  assert.ok(!filme.html.includes("<track"));
   assert.ok(filme.html.indexOf("cravo.jpg") < filme.html.indexOf("lipsync-9.mp4"));
   assert.match(filme.html, /<img id="broll-/);
   assert.match(filme.html, /object-fit: contain/);

@@ -51,21 +51,29 @@ export function caminhoDentro(raiz, relativo) {
  * @param {{ baixar: (arquivo: string, destino: string) => Promise<string> }} api
  * @param {{ tipo: string, id: number, nome?: string, hash?: string | null, arquivo: string }} item
  */
-export async function guardar(api, item) {
+export async function guardar(api, item, { atualizar = false } = {}) {
   const chave = chaveDe(item.tipo, item.id);
   if (voo.has(chave)) return voo.get(chave);
-  const pedido = guardarAgora(api, item).finally(() => voo.delete(chave));
+  const pedido = guardarAgora(api, item, atualizar).finally(() => voo.delete(chave));
   voo.set(chave, pedido);
   return pedido;
 }
 
-async function guardarAgora(api, item) {
+async function guardarAgora(api, item, atualizar = false) {
   const raiz = await garantirPastas();
   const indice = lerIndice(raiz);
   const chave = chaveDe(item.tipo, item.id);
   const registro = indice[chave];
   const existe = !!(registro && fs.existsSync(caminhoDentro(raiz, registro.relativo)) && fs.statSync(caminhoDentro(raiz, registro.relativo)).size > 0);
   const acao = decidir(registro, item.hash || "", existe);
+  if (acao === "novo" && atualizar) {
+    /* a versão do painel mudou (um áudio refeito, um b-roll trocado): o mesmo arquivo desce de novo no lugar */
+    const destino = caminhoDentro(raiz, registro.relativo);
+    await api.baixar(item.arquivo, destino, { substituir: true });
+    indice[chave] = { ...registro, hash: item.hash || null };
+    gravarIndice(raiz, indice);
+    return { acao: "atualizado", relativo: registro.relativo, caminho: destino, hash: indice[chave].hash };
+  }
   if (acao !== "baixar") {
     return { acao, relativo: registro.relativo, caminho: caminhoDentro(raiz, registro.relativo), hash: registro.hash };
   }

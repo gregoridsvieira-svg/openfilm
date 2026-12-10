@@ -224,10 +224,8 @@ export function filmHtml(plano, arquivoDe, duracaoDe = () => null) {
     }
   }
 
+  /* a legenda é o .vtt ao lado do vídeo da fala (aplicar.mjs grava): o Studio faz a faixa dela sozinho */
   const faixas = [];
-  if (plano.legenda_srt && srtParaVtt(plano.legenda_srt)) {
-    faixas.push(`<section>\n  <track src="captions.vtt" kind="captions" srclang="pt" label="Português">\n</section>`);
-  }
   for (const linhas of frente) faixas.push(`<section>\n  ${linhas.join("\n  ")}\n</section>`);
   if (fala.length) faixas.push(`<section>\n  ${fala.join("\n  ")}\n</section>`);
   for (const linhas of fundo) faixas.push(`<section>\n  ${linhas.join("\n  ")}\n</section>`);

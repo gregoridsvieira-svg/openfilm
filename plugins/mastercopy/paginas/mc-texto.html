@@ -1,0 +1,34 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Texto Master Copy</title>
+<style>
+/* Um texto na tela do Master Copy. As palavras são do clipe (overrides {"at":".t","text":"…"}); o resto, variáveis. */
+:root {
+  --cor: #ffffff;
+  --contorno: #000000;
+  --fundo: transparent;
+  --tamanho: 92px;
+  --peso: 900;
+  --alinhar: center;
+}
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+.palco { position: fixed; inset: 0; display: grid; place-items: center; justify-items: var(--alinhar); padding: 0 24px; }
+.t {
+  font-family: 'Montserrat', 'Arial Black', 'Helvetica Neue', Arial, sans-serif;
+  font-size: var(--tamanho); font-weight: var(--peso); line-height: 1.02; letter-spacing: -0.01em;
+  text-transform: uppercase; text-align: var(--alinhar); white-space: pre-line; color: var(--cor);
+  -webkit-text-stroke: calc(var(--tamanho) * 0.06) var(--contorno); paint-order: stroke fill;
+  background: var(--fundo); border-radius: 18px; padding: 0.08em 0.24em;
+  text-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+</style>
+</head>
+<body>
+<div class="palco"><div class="t">TEXTO</div></div>
+<script type="module">
+window.film = { frame() {} };
+</script>
+</body>
+</html>

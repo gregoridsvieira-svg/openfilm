@@ -37,6 +37,10 @@ export async function aplicarFilme(plano, { baixar, pasta }) {
   if (!prontos.get(plano.base?.arquivo)) throw new Error("O vídeo do lip sync não entrou no filme.");
   const filme = filmHtml(plano, (item) => prontos.get(item?.arquivo) ?? null, (src) => duracoes.get(src) ?? null);
   fs.writeFileSync(path.join(pasta, "film.html"), filme.html);
-  if (filme.vtt) fs.writeFileSync(path.join(pasta, "captions.vtt"), filme.vtt);
+  if (filme.vtt) {
+    /* as palavras ao lado do vídeo da fala, com o mesmo nome: o Studio cria a faixa de legenda sozinho */
+    const base = prontos.get(plano.base.arquivo);
+    fs.writeFileSync(path.join(pasta, base.replace(/\.[^./]+$/, "") + ".vtt"), filme.vtt);
+  }
   return { avisos: filme.avisos, camadas: filme.camadas, pasta };
 }

@@ -3,7 +3,6 @@
  * The panel page already calls `masterCopyDesktop.abrirEditor()` and `editar()`. This holds the page.
  * Reads no Electron module, so `node --test` can use the choice of when a new key is needed.
  */
-import { criarApi } from '../../../plugins/mastercopy/api.mjs';
 import { gravarConexao, lerConexao, normalizarPainel } from '../../../plugins/mastercopy/conexao.mjs';
 
 /** The key on disk against the person now signed in on the panel page. */
@@ -122,12 +121,15 @@ export function createPainel(o) {
   };
 }
 
-/** Starts the edit for one creative. The panel stays where it is until this resolves. */
-export async function pedirEdicao(criativoId) {
-  const c = lerConexao();
-  if (!c.token) throw new Error('Entre no painel dentro do app. A conta do editor ainda não está ligada.');
-  const { dados } = await criarApi(lerConexao).post('/api/desktop/montagens', { criativo_id: criativoId });
-  return dados;
+/** O pedido que o botão Editor do painel escreve no chat do editor (null: só abre o editor). */
+export function pedidoDeEdicao(dados) {
+  const fala = Number(dados?.lipsync_id);
+  if (Number.isInteger(fala) && fala > 0) return `Monte a edição da fala ${fala} com o Master Copy.`;
+  const criativo = Number(dados?.criativo_id);
+  if (!Number.isInteger(criativo) || criativo <= 0) return null;
+  const nome = typeof dados?.codigo === 'string' ? dados.codigo : dados?.titulo;
+  const codigo = typeof nome === 'string' && /^[\w .#\[\]-]{1,40}$/.test(nome) ? ` (${nome})` : '';
+  return `Monte a edição do criativo ${criativo}${codigo} com o Master Copy.`;
 }
 
 export function guardarChave(dados) {
