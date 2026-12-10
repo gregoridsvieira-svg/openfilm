@@ -27,6 +27,8 @@ test("Studio lists OpenFilm's own skills first, in their order, installed, and o
   assert.deepEqual(core.map((s) => [s.uid, s.as, s.installed]), [
     ['openfilm/film', 'openfilm-film', true], ['openfilm/media', 'openfilm-media', true], ['openfilm/canvas', 'openfilm-canvas', true],
     ['openfilm/mastercopy', 'openfilm-mastercopy', true],
+    ['openfilm/mastercopy-dissecar', 'openfilm-mastercopy-dissecar', true],
+    ['openfilm/mastercopy-motion', 'openfilm-mastercopy-motion', true],
   ]);
   assert.equal(core[0].shown.title['zh-CN'], '影片');
   assert.deepEqual(skills.slice(0, core.length), core, 'OpenFilm’s own skills precede the library’s');

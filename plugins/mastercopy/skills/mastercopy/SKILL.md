@@ -16,6 +16,7 @@ Leia a skill **film** antes (o formato do film.html). Ela vale aqui inteira.
 - `mastercopy midias [busca] --fala N`: o acervo fichado (cada mídia diz o que mostra e para que serve).
 - `mastercopy sons [busca] --categoria sfx|trilha`: efeitos e trilhas do time.
 - `mastercopy trazer` com `itens` (`["fala:N", "drive:123", {"tipo":"drive","id":45,"nome":"..."}]`): põe os arquivos em `assets/` e diz `src`, duração e tamanho de cada um. Traga só o que vai usar.
+- `mastercopy analisar` (vídeo ou mídia mandada no chat) e `mastercopy kit` (os modelos de motion): skills **mastercopy-dissecar** e **mastercopy-motion**. Leia a skill antes de usar.
 - Da biblioteca do editor: `get asr --src assets/fala-N.mp4` (as palavras da fala, com tempo), `get sfx-search` e `get music-search` quando o time não tem o som.
 
 Se uma ferramenta disser que o app não está conectado, peça para a pessoa entrar no painel (botão **Copy**, no alto) e pare.
@@ -85,6 +86,10 @@ Vídeo de b-roll: `#t=in,out` com 2 a 4 s (mínimo 0,8, teto 6). Imagem: `#t=0,d
 **7. Trilha.** O clima que o contexto pedir (tensa, emocional, animada, discreta, ou nenhuma). Por baixo da voz o filme inteiro: `<audio src="assets/trilha-….mp3#t=0,DUR" volume="0.14" overrides='[{"fade":[0.8,1.5],"volume":[[…]]}]'></audio>`, com `volume` em pontos para subir na virada e baixar no CTA, sempre abaixo da fala. Grave.
 
 **8. Conferir.** `look` no filme inteiro, depois `look` nos trechos densos (gancho, viradas). Confira: rosto nunca cortado no meio do quadro, texto longe da legenda, nada piscando, b-roll condizente com a palavra. `look --loudness=-14` e ajuste os volumes. Diga o que fez em 3 a 5 linhas, com links para os trechos, e o que a pessoa pode pedir para mudar.
+
+## Vídeos e mídias mandados no chat
+
+Uma referência ("edita igual a esse") ou um material ("usa esse print") que chega no chat passa pela skill **mastercopy-dissecar** antes de entrar na edição. A partitura de uma referência mandada agora vale junto das referências do nicho (o briefing do painel continua mandando). Número, lista, frase-chave, destaque, nome e prova: skill **mastercopy-motion**, no passo 5.
 
 ## Quando a pessoa pede uma mudança
 

@@ -64,7 +64,12 @@
             "assets/**",
             "captions.vtt",
             ".mastercopy/**",
-            "timelines/**"
+            "timelines/**",
+            "referencias/**",
+            "motion/**",
+            "mc/**",
+            "mc-texto.html",
+            "mc-flash.html"
           ],
           "why": "Writes the finished edit into the open film."
         }
@@ -240,6 +245,86 @@
             "itens"
           ],
           "run": "acoes.mjs#trazer"
+        },
+        "analisar": {
+          "title": {
+            "en": "Master Copy: dissect a video",
+            "pt": "Master Copy: dissecar um vídeo"
+          },
+          "description": "Measures a video the person sent in the chat (its path) and gets it ready to dissect: shots from the scene cuts, cut rhythm, pauses in the speech, the words per shot when a .vtt is beside it, and contact sheets of frames to look at. papel referencia (default: copied to referencias/, to imitate how it is edited) or material (copied to assets/, to use in the film). Writes .mastercopy/analises/<name>/partitura.json for you to fill as the skill mastercopy-dissecar says. Pictures and sounds are just copied in.",
+          "effects": "write",
+          "input": {
+            "type": "object",
+            "properties": {
+              "arquivo": {
+                "type": "string",
+                "description": "the file's path, as the chat gave it, or relative to the project"
+              },
+              "papel": {
+                "type": "string",
+                "enum": [
+                  "referencia",
+                  "material"
+                ]
+              },
+              "nome": {
+                "type": "string",
+                "description": "a short name for it"
+              }
+            },
+            "required": [
+              "arquivo"
+            ],
+            "additionalProperties": false
+          },
+          "args": [
+            "arquivo"
+          ],
+          "run": "analise.mjs#analisar"
+        },
+        "kit": {
+          "title": {
+            "en": "Master Copy: motion kit",
+            "pt": "Master Copy: kit de motion"
+          },
+          "description": "Puts the team's kit in the open project: mc-texto.html and mc-flash.html at its root, and mc/ with GSAP and the motion templates (number counter, list, title, highlight, lower third, proof card). Copy a template to motion/<name>.html and change only its P block (skill mastercopy-motion).",
+          "effects": "write",
+          "input": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "run": "acoes.mjs#kit"
+        },
+        "ensinar": {
+          "title": {
+            "en": "Master Copy: teach the panel",
+            "pt": "Master Copy: ensinar ao painel"
+          },
+          "description": "Sends a reference video to the panel as an edit reference of the speech's niche (the panel dissects it and it joins the niche's score). It leaves the computer: only when the person asks for it.",
+          "effects": "send",
+          "input": {
+            "type": "object",
+            "properties": {
+              "arquivo": {
+                "type": "string"
+              },
+              "fala": {
+                "type": "integer",
+                "description": "the speech whose niche it teaches"
+              }
+            },
+            "required": [
+              "arquivo",
+              "fala"
+            ],
+            "additionalProperties": false
+          },
+          "args": [
+            "arquivo",
+            "fala"
+          ],
+          "run": "acoes.mjs#ensinar"
         }
       }
     }

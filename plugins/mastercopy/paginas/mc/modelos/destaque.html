@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Destaque desenhado</title>
+<link rel="stylesheet" href="../mc/modelos/_base.css">
+<style>svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }</style>
+</head>
+<body>
+<svg id="svg" viewBox="0 0 1080 1920" preserveAspectRatio="none"></svg>
+<script src="../mc/gsap.min.js"></script>
+<script type="module">
+/* ── o agente muda só este bloco ──
+   Uma camada do tamanho do quadro inteiro, por cima de tudo: o clipe não leva left/top/width/height.
+   x, y, w, h: a área marcada, em px do quadro (veja com look no instante e meça). */
+const P = {
+  forma: 'circulo',          // circulo | seta | sublinhado | x | check
+  x: 300, y: 700, w: 480, h: 260,
+  cor: '#ff3b30', espessura: 14,
+  desenhar: 0.45,            // segundos desenhando
+  duracao: 1.8,
+  quadro: [1080, 1920],      // o tamanho do filme (viewport)
+};
+/* ─────────────────────────────────── */
+const svg = document.getElementById('svg');
+svg.setAttribute('viewBox', `0 0 ${P.quadro[0]} ${P.quadro[1]}`);
+const ns = 'http://www.w3.org/2000/svg';
+const { x, y, w, h } = P;
+const d = {
+  circulo: `M ${x + w * 0.55} ${y - 6} C ${x + w * 1.08} ${y - 4}, ${x + w * 1.06} ${y + h * 1.04}, ${x + w * 0.5} ${y + h + 8} C ${x - w * 0.06} ${y + h * 1.02}, ${x - w * 0.08} ${y + h * 0.02}, ${x + w * 0.62} ${y + 4}`,
+  seta: `M ${x - w * 0.9} ${y + h * 1.9} Q ${x - w * 0.6} ${y + h * 0.8}, ${x - 12} ${y + h * 0.5} M ${x - 70} ${y + h * 0.5 - 40} L ${x - 12} ${y + h * 0.5} L ${x - 66} ${y + h * 0.5 + 46}`,
+  sublinhado: `M ${x} ${y + h + 10} Q ${x + w * 0.5} ${y + h + 26}, ${x + w} ${y + h + 4}`,
+  x: `M ${x} ${y} L ${x + w} ${y + h} M ${x + w} ${y} L ${x} ${y + h}`,
+  check: `M ${x} ${y + h * 0.55} L ${x + w * 0.38} ${y + h} L ${x + w} ${y}`,
+}[P.forma];
+const path = document.createElementNS(ns, 'path');
+path.setAttribute('d', d);
+path.setAttribute('fill', 'none');
+path.setAttribute('stroke', P.cor);
+path.setAttribute('stroke-width', String(P.espessura));
+path.setAttribute('stroke-linecap', 'round');
+path.setAttribute('stroke-linejoin', 'round');
+path.style.filter = 'drop-shadow(0 4px 10px rgba(0,0,0,.45))';
+svg.append(path);
+const L = path.getTotalLength();
+path.style.strokeDasharray = `${L}`;
+const tl = gsap.timeline({ paused: true })
+  .fromTo(path, { strokeDashoffset: L }, { strokeDashoffset: 0, duration: P.desenhar, ease: 'power2.inOut' }, 0)
+  .to(path, { opacity: 0, duration: 0.2 }, P.duracao - 0.2);
+window.film = { duration: P.duracao, frame(t) { tl.seek(t, false); } };
+</script>
+</body>
+</html>

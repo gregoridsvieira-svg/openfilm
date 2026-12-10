@@ -24,16 +24,52 @@ const SEM_CONEXAO = 'O app não está conectado ao painel. Peça para a pessoa e
 const api = () => criarApi(lerConexao);
 const PAGINAS = path.join(path.dirname(fileURLToPath(import.meta.url)), 'paginas');
 
-/** As páginas do time (texto na tela, flash) na raiz do projeto, uma vez: o film.html as usa por nome. */
-function paginasNoProjeto(/** @type {string} */ pasta) {
+/**
+ * O kit do time no projeto: as páginas de texto e flash na raiz (o film.html as usa por nome), e `mc/` com o GSAP e
+ * os modelos de motion. Os modelos são do plugin e se atualizam; o agente copia um para `motion/` antes de mudar.
+ */
+export function kitNoProjeto(/** @type {string} */ pasta) {
   const postas = [];
   for (const nome of fs.existsSync(PAGINAS) ? fs.readdirSync(PAGINAS) : []) {
     if (!nome.endsWith('.html')) continue;
     const destino = path.join(pasta, nome);
     if (!fs.existsSync(destino)) { fs.copyFileSync(path.join(PAGINAS, nome), destino); postas.push(nome); }
   }
+  const mc = path.join(PAGINAS, 'mc');
+  if (fs.existsSync(mc)) {
+    fs.cpSync(mc, path.join(pasta, 'mc'), { recursive: true, force: true });
+    postas.push('mc/');
+  }
   return postas;
 }
+const paginasNoProjeto = kitNoProjeto;
+
+/** Põe o kit de motion e as páginas do time no projeto aberto. */
+export async function kit(/** @type {Record<string, never>} */ _input, /** @type {Contexto} */ c) {
+  try {
+    const pasta = projetoDe(c);
+    kitNoProjeto(pasta);
+    const modelos = fs.readdirSync(path.join(pasta, 'mc', 'modelos')).filter((n) => n.endsWith('.html'));
+    return { ok: true, lines: ['No projeto: mc-texto.html, mc-flash.html e mc/ (gsap.min.js e os modelos de motion).', `Modelos: ${modelos.map((m) => `mc/modelos/${m}`).join(', ')}`, 'Copie um modelo para motion/<nome>.html, mude só o bloco P e ponha no film.html (skill mastercopy-motion).'], data: { modelos } };
+  } catch (e) { return erro(e); }
+}
+
+/**
+ * Manda um vídeo de referência para o painel, como padrão do nicho da fala. Sai do computador: só quando a pessoa pede.
+ * @param {{ arquivo: string, fala: number }} input @param {Contexto} c
+ */
+export async function ensinar(input, c) {
+  if (!conectado()) return { ok: false, lines: [SEM_CONEXAO] };
+  try {
+    const pasta = projetoDe(c);
+    const arquivo = path.isAbsolute(String(input.arquivo ?? '')) ? String(input.arquivo) : path.resolve(pasta, String(input.arquivo ?? ''));
+    if (!fs.existsSync(arquivo)) return { ok: false, usage: true, lines: [`Não achei ${input.arquivo}.`] };
+    if (fs.statSync(arquivo).size > 200 << 20) return { ok: false, lines: ['O vídeo passa de 200 MB: o painel não recebe.'] };
+    const r = await api().enviarArquivo('/api/desktop/referencias', arquivo, { lipsync_id: String(Number(input.fala)) });
+    return { ok: true, lines: [`Enviado ao painel como referência do nicho da fala ${input.fala}. O painel decupa e ela entra na partitura${r?.prontas != null ? ` (${r.prontas} prontas)` : ''}.`], data: r };
+  } catch (e) { return erro(e); }
+}
+
 const conectado = () => !!lerConexao().token;
 const t = (/** @type {unknown} */ v, n = 200) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 const seg = (/** @type {unknown} */ v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? `${Number(Number(v).toFixed(1))} s` : null);

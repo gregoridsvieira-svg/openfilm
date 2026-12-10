@@ -1,0 +1,5 @@
+/* O visual comum dos modelos do time. Cada modelo muda o que precisa no seu <style>. */
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+body { font-family: 'Montserrat', 'Arial Black', 'Helvetica Neue', Arial, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+.contorno { -webkit-text-stroke: 0.06em #000; paint-order: stroke fill; text-shadow: 0 6px 18px rgba(0,0,0,.45); }
+.caixa { position: absolute; inset: 0; }

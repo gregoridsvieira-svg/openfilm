@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Título com destaque</title>
+<link rel="stylesheet" href="../mc/modelos/_base.css">
+<style>
+.caixa { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; }
+.linha { font-size: 112px; font-weight: 900; text-transform: uppercase; line-height: 1.02; white-space: nowrap; }
+.p { display: inline-block; margin: 0 0.12em; }
+.d { position: relative; color: #000; padding: 0 0.14em; }
+.d .fundo { position: absolute; inset: 0.06em -0.02em; border-radius: 0.14em; z-index: -1; transform-origin: left center; }
+</style>
+</head>
+<body>
+<div class="caixa" id="caixa"></div>
+<script src="../mc/gsap.min.js"></script>
+<script type="module">
+/* ── o agente muda só este bloco ── */
+const P = {
+  linhas: ['VOCÊ SABIA QUE', '8 SEGUNDOS', 'BASTAM?'],
+  destaque: '8 SEGUNDOS',     // palavras que ganham a tarja (vazio: nenhuma)
+  cor: '#ffffff', cor_destaque: '#ffd400',
+  intervalo: 0.07,            // entre uma palavra e a outra
+  duracao: 2.4,
+  largura: 1000, altura: 520,
+};
+/* ─────────────────────────────────── */
+const caixa = document.getElementById('caixa');
+const alvo = P.destaque.toUpperCase().split(/\s+/).filter(Boolean);
+const palavras = [];
+for (const linha of P.linhas) {
+  const l = document.createElement('div');
+  l.className = 'linha';
+  for (const w of linha.split(/\s+/).filter(Boolean)) {
+    const s = document.createElement('span');
+    const d = alvo.includes(w.toUpperCase().replace(/[?!.,]/g, ''));
+    s.className = d ? 'p d' : 'p contorno';
+    s.style.color = d ? '#000' : P.cor;
+    s.textContent = w;
+    if (d) { const f = document.createElement('span'); f.className = 'fundo'; f.style.background = P.cor_destaque; s.prepend(f); }
+    l.append(s);
+    palavras.push(s);
+  }
+  caixa.append(l);
+}
+const tl = gsap.timeline({ paused: true });
+palavras.forEach((s, i) => {
+  tl.from(s, { y: 70, opacity: 0, scale: 0.8, duration: 0.3, ease: 'back.out(2)' }, i * P.intervalo);
+  const f = s.querySelector('.fundo');
+  if (f) tl.from(f, { scaleX: 0, duration: 0.28, ease: 'power3.out' }, i * P.intervalo + 0.18);
+});
+tl.to(caixa, { opacity: 0, scale: 0.94, duration: 0.22, ease: 'power2.in' }, P.duracao - 0.22);
+window.film = { duration: P.duracao, width: P.largura, height: P.altura, frame(t) { tl.seek(t, false); } };
+</script>
+</body>
+</html>

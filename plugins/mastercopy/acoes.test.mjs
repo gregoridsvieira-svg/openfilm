@@ -92,3 +92,11 @@ test('item inválido é recusado sem baixar', async () => {
   assert.equal(r.ok, false);
   assert.equal(r.usage, true);
 });
+
+test('kit põe as páginas do time e os modelos de motion com o GSAP', async () => {
+  const { kit } = await import('./acoes.mjs');
+  const r = await kit({}, ctx);
+  assert.equal(r.ok, true, r.lines.join('\n'));
+  for (const f of ['mc/gsap.min.js', 'mc/modelos/numero.html', 'mc/modelos/lista.html', 'mc/modelos/_base.css']) assert.ok(fs.existsSync(path.join(projeto, f)), f);
+  assert.match(fs.readFileSync(path.join(projeto, 'mc/modelos/titulo.html'), 'utf8'), /src="\.\.\/mc\/gsap\.min\.js"/);
+});

@@ -1,0 +1,21 @@
+{
+  "repository": "https://github.com/gregoridsvieira-svg/openfilm/tree/main/plugins/mastercopy/skills/mastercopy-dissecar",
+  "order": 6,
+  "icon": "scissors",
+  "title": {
+    "en": "Master Copy: dissect",
+    "pt": "Master Copy: dissecar",
+    "zh-CN": "Master Copy: dissect",
+    "ja": "Master Copy: dissect",
+    "ko": "Master Copy: dissect",
+    "es": "Master Copy: dissect"
+  },
+  "summary": {
+    "en": "Videos and media sent in the chat, dissected to imitate how they are edited or to use them in the film.",
+    "pt": "Vídeos e mídias mandados no chat, dissecados para imitar o jeito ou usar no filme."
+  },
+  "details": {
+    "en": "When it is used: the person sends an edited ad, a reference, b-roll, a screenshot or a sound in the chat.\nWhat it teaches: measure (cuts, rhythm, pauses, frames), look, fill the score (each shot's kind, layout, text, effect, sound, transition, and the style) and use it: the reference's way in the edit, or the useful part of the material in the film.",
+    "pt": "Quando usar: a pessoa manda um anúncio editado, uma referência, um b-roll, um print ou um áudio no chat.\nO que ensina: medir (cortes, ritmo, pausas, quadros), olhar, preencher a partitura (tipo, modo, texto, efeito, som, transição de cada tomada e o estilo) e usar: o jeito da referência na edição, ou o trecho útil do material no filme."
+  }
+}

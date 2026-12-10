@@ -1,0 +1,21 @@
+{
+  "repository": "https://github.com/gregoridsvieira-svg/openfilm/tree/main/plugins/mastercopy/skills/mastercopy-motion",
+  "order": 6,
+  "icon": "sparkles",
+  "title": {
+    "en": "Master Copy: motion",
+    "pt": "Master Copy: motion",
+    "zh-CN": "Master Copy: motion",
+    "ja": "Master Copy: motion",
+    "ko": "Master Copy: motion",
+    "es": "Master Copy: motion"
+  },
+  "summary": {
+    "en": "The team's motion templates, in GSAP, playing live on the timeline.",
+    "pt": "Os modelos de motion do time, em GSAP, tocando ao vivo na timeline."
+  },
+  "details": {
+    "en": "When it is used: the speech calls for a number, a list, a key line, a highlight, a speaker name or a proof.\nWhat it teaches: copy a template (title, number, list, highlight, lower third, proof), change only its P block, put it on the timeline and check it; and make a new one the same way.",
+    "pt": "Quando usar: a fala pede número, lista, frase-chave, destaque, nome de quem fala ou prova.\nO que ensina: copiar um modelo (título, número, lista, destaque, tarja, prova), mudar só o bloco P, pôr na timeline e conferir; e fazer um novo no mesmo molde."
+  }
+}
