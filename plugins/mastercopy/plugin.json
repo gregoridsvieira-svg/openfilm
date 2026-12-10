@@ -69,7 +69,8 @@
             "motion/**",
             "mc/**",
             "mc-texto.html",
-            "mc-flash.html"
+            "mc-flash.html",
+            "remotion/**"
           ],
           "why": "Writes the finished edit into the open film."
         }
@@ -325,6 +326,82 @@
             "fala"
           ],
           "run": "acoes.mjs#ensinar"
+        },
+        "hyperframes": {
+          "title": {
+            "en": "Master Copy: HyperFrames",
+            "pt": "Master Copy: HyperFrames"
+          },
+          "description": "A HyperFrames composition in motion/<nome>/ (index.html with data-composition-id, clips with data-start/data-duration and a paused GSAP timeline in window.__timelines). acao novo: from a team template, with GSAP and the bridge (hf-ponte.js) beside it, so it plays live on the timeline as a page. conferir: HyperFrames' check (small text, lines without reading time, overlaps). render: a transparent .webm in assets/, only when the live page is not enough. Needs Node (npx) on the computer.",
+          "effects": "write",
+          "input": {
+            "type": "object",
+            "properties": {
+              "acao": {
+                "type": "string",
+                "enum": [
+                  "novo",
+                  "conferir",
+                  "render"
+                ]
+              },
+              "nome": {
+                "type": "string"
+              },
+              "modelo": {
+                "type": "string",
+                "description": "template for novo (gancho)"
+              }
+            },
+            "required": [
+              "acao",
+              "nome"
+            ],
+            "additionalProperties": false
+          },
+          "args": [
+            "acao",
+            "nome"
+          ],
+          "run": "motion.mjs#hyperframes"
+        },
+        "remotion": {
+          "title": {
+            "en": "Master Copy: Remotion",
+            "pt": "Master Copy: Remotion"
+          },
+          "description": "Remotion compositions in the project's remotion/ folder (React). acao novo: the team's Remotion project with its packages (first time takes minutes). render: one composition (its id in src/Raiz.tsx) with props, to a transparent .webm in assets/ that goes in the film as a clip. Use it for React components or effects a page cannot do; otherwise prefer the live pages (skill mastercopy-motion). Needs Node (npm, npx).",
+          "effects": "write",
+          "input": {
+            "type": "object",
+            "properties": {
+              "acao": {
+                "type": "string",
+                "enum": [
+                  "novo",
+                  "render"
+                ]
+              },
+              "composicao": {
+                "type": "string"
+              },
+              "props": {
+                "type": "object"
+              },
+              "nome": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "acao"
+            ],
+            "additionalProperties": false
+          },
+          "args": [
+            "acao",
+            "composicao"
+          ],
+          "run": "motion.mjs#remotion"
         }
       }
     }

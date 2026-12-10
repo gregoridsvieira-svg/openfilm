@@ -37,7 +37,8 @@ export function kitNoProjeto(/** @type {string} */ pasta) {
   }
   const mc = path.join(PAGINAS, 'mc');
   if (fs.existsSync(mc)) {
-    fs.cpSync(mc, path.join(pasta, 'mc'), { recursive: true, force: true });
+    /* o projeto Remotion e os modelos do HyperFrames entram pelas ações próprias, não pelo kit */
+    fs.cpSync(mc, path.join(pasta, 'mc'), { recursive: true, force: true, filter: (src) => !/[\\/](remotion|hyperframes)([\\/]|$)/.test(path.relative(mc, src) ? `/${path.relative(mc, src)}` : '') });
     postas.push('mc/');
   }
   return postas;

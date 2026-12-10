@@ -1,0 +1,14 @@
+{
+  "name": "mastercopy-remotion",
+  "private": true,
+  "description": "Composições Remotion do Master Copy: renderizam em .webm com transparência e entram no filme como clipe.",
+  "scripts": {
+    "estudio": "remotion studio src/index.ts"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.543",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.543"
+  }
+}

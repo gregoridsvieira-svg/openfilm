@@ -1,6 +1,6 @@
 ---
 name: mastercopy-motion
-description: Motion do time no editor (estilo HyperFrames, em GSAP): título com destaque, número contando, lista com check, círculo/seta/sublinhado desenhado, tarja de nome e card de prova, como páginas que tocam ao vivo na timeline. Leia inteira antes de criar qualquer animação, gráfico ou texto animado numa peça. Depende da skill film.
+description: Motion do time no editor: modelos em GSAP (título, número, lista, destaque, tarja, prova), composições do HyperFrames que tocam ao vivo na timeline, e composições do Remotion renderizadas como clipe. Leia inteira antes de criar qualquer animação, gráfico ou texto animado numa peça. Depende da skill film.
 ---
 
 # Motion do time
@@ -34,6 +34,20 @@ Cada animação é uma **página** do filme (skill film: a página desenha pelo 
 - No gancho, no máximo uma animação, e ela entra junto da palavra (até 0,1 s antes).
 - Números em algarismo; preço com "R$"; nada de prometer cura, nada de antes e depois de corpo, nada de nome de pessoa real sem autorização.
 - Entrada 0,25–0,45 s, saída 0,2–0,3 s, segurar o resto. Curvas: entrada `power3.out` ou `back.out`, saída `power2.in`.
+
+## HyperFrames (cenas mais elaboradas)
+
+Para um gancho com várias cenas, transições de motion, troca de cor, morph, câmera que não para: uma composição do HyperFrames, no formato dele (raiz com `data-composition-id`, `data-width`, `data-height`, `data-duration`; cada cena com `data-start`, `data-duration`, `data-track-index`; a timeline GSAP **pausada** em `window.__timelines[<id>]`).
+
+1. `mastercopy hyperframes novo <nome>` cria `motion/<nome>/index.html` do modelo do time, com `gsap.min.js` e `hf-ponte.js` ao lado. A ponte é o **último script** e faz a composição tocar ao vivo na timeline; nunca a tire.
+2. Escreva as cenas e a timeline. As armadilhas do HyperFrames valem: `fromTo` com partida explícita, `immediateRender: false` no que começa visível, nada de `"+="`, CSS dentro do `index.html`, só transform/opacidade/filtro/cor animados.
+3. No filme: `<iframe id="<nome>" src="motion/<nome>/index.html" at="…"></iframe>` (tamanho e duração vêm da raiz).
+4. `mastercopy hyperframes conferir <nome>` roda o check do HyperFrames (texto pequeno, frase sem tempo de leitura, sobreposição). Corrija o que ele acusar.
+5. `mastercopy hyperframes render <nome>` só quando a página ao vivo não basta (desfoque de movimento, peça pesada): sai `assets/motion-<nome>.webm` com transparência, que entra como `<video>` no lugar do iframe.
+
+## Remotion (componentes React)
+
+Para um componente em React ou um efeito que a página não faz bem: `mastercopy remotion novo` põe o projeto do time em `remotion/` (a primeira vez instala os pacotes, leva minutos). As composições ficam em `remotion/src/` e se registram em `src/Raiz.tsx`, com fundo transparente, 1080×1920, 30 fps; os textos entram por `props`. `mastercopy remotion` com `{"acao":"render","composicao":"Cartela","nome":"metodo","props":{…}}` gera `assets/remotion-<nome>.webm` com transparência, que entra como `<video src="…" at="…">` na faixa de textos. Não toca ao vivo: cada mudança é um render novo. Prefira os modelos e o HyperFrames; use o Remotion quando a pessoa pedir ou quando só ele resolve.
 
 ## Fazer um novo
 
