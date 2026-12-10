@@ -2,8 +2,7 @@
  * Settings, opened from the app menu at the top left: a search and the sections in groups on the left, the section on the
  * right as a page of titled groups. General (the account, the theme and the language), Agents (in an app with a chat: the agents
  * it can use), Services (which model makes each kind of media, and the services connected for it), the keyboard
- * shortcuts, Advanced and Developer; the search finds a section by any phrase on it. At the
- * foot of the nav, links to OpenFilm's code and website.
+ * shortcuts, Advanced and Developer; the search finds a section by any phrase on it.
  */
 import React from 'react';
 import { Settings2, Sun, Moon, Monitor, Boxes, Bot, SquareTerminal, Loader2, ChevronLeft } from 'lucide-react';
@@ -20,8 +19,8 @@ import { ModelsSection } from './ModelsSection';
 import { SettingsSelect } from './SettingsSelect';
 import { SettingsButton, SettingsGroup, SettingsItem, SettingsPage, SettingsSegmented, SettingsSwitch } from './ui';
 import { useThemeMode, type ThemeMode } from './theme';
-import { AccountGroup } from './AccountGroup';
-import { StorageGroup, StorageEntry } from './StorageGroup';
+import { StorageGroup, StorageEntry, ProjectsFolderSettings } from './StorageGroup';
+import { PainelConta } from './PainelConta';
 import { LargeDialog, LargeDialogGroup, LargeDialogPage, LargeDialogPlace, LargeDialogSearch } from '../LargeDialog';
 
 /**
@@ -39,12 +38,6 @@ const ownNav = (): Array<{ group: 'settings' | 'help'; sections: OwnSection[] }>
   { group: 'help', sections: ['developer'] },
 ];
 
-
-/** where OpenFilm lives, linked at the foot of the nav */
-const LINKS = [
-  { label: 'settings.links.github', href: 'https://github.com/openfilm/openfilm' },
-  { label: 'settings.links.site', href: 'https://openfilm.dev' },
-];
 
 const SECTION_ICON: Record<OwnSection, React.ReactNode> = {
   general: <Settings2 size={18} strokeWidth={1.75} />,
@@ -112,11 +105,6 @@ export function SettingsModal({ open, onClose, section: opening }: SettingsModal
             </LargeDialogGroup>
           ))}
           {found.length === 0 ? <p className="px-2.5 pt-4 text-[14px] text-[var(--text-faint)]">{t('settings.noResults')}</p> : null}
-          <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 px-2.5 pt-6 text-[13px] text-[var(--text-faint)]">
-            {LINKS.map((link) => (
-              <a key={link.href} href={link.href} target="_blank" rel="noreferrer" className="rounded-[4px] transition hover:text-[var(--text)]">{t(link.label)}</a>
-            ))}
-          </div>
         </>
       )}>
       {/* one column in the middle of whatever room the window gives */}
@@ -148,7 +136,8 @@ function GeneralSection({ onStorage }: { onStorage: () => void }) {
 
   return (
     <SettingsPage>
-      <AccountGroup />
+      <PainelConta />
+      <ProjectsFolderSettings />
       <SettingsGroup title={t('settings.appearance.group')}>
         <SettingsItem
           title={t('settings.appearance.theme')}

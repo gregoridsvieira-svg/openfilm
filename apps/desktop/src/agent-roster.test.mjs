@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { OWN_AGENT_IDS, createRoster, keyAddress, probeRequest, readChoices } from './agent-roster.mjs';
+import { OWN_AGENT_IDS, createRoster, keyAddress, listServiceModels, modelsFromBody, modelsRequest, probeRequest, readChoices } from './agent-roster.mjs';
 import { LANGUAGES as STUDIO_LANGUAGES } from '../../../packages/openfilm/studio/ui/src/i18n/index.ts';
 import { ownModelError } from '../../../packages/openfilm/studio/ui/src/lib/agent-row.ts';
 
@@ -200,6 +200,36 @@ test('each API format is asked in its own shape, with a picture', () => {
   assert.equal(a.url, 'https://api.anthropic.com/v1/messages');
   assert.equal(a.headers['x-api-key'], 'k');
   assert.equal(a.body.messages[0].content[0].type, 'image');
+});
+
+test('the models a key can use are the ones the address lists', async () => {
+  const openai = modelsRequest('responses', 'https://api.x.ai/v1/', 'k');
+  assert.equal(openai.url, 'https://api.x.ai/v1/models');
+  assert.equal(openai.headers.authorization, 'Bearer k');
+  const anthropic = modelsRequest('anthropic', 'https://api.anthropic.com', 'k');
+  assert.equal(anthropic.url, 'https://api.anthropic.com/v1/models?limit=100');
+  assert.equal(anthropic.headers['x-api-key'], 'k');
+  assert.deepEqual(modelsFromBody({ data: [{ id: 'grok-4' }, { id: 'grok-4' }, { id: 'grok-3', display_name: 'Grok 3' }] }), [
+    { id: 'grok-4', name: 'grok-4' }, { id: 'grok-3', name: 'Grok 3' },
+  ]);
+  let asked = '';
+  const listed = await listServiceModels({
+    format: 'responses', baseUrl: 'https://api.x.ai/v1', key: 'xai-key',
+    fetch: async (url) => { asked = String(url); return new Response(JSON.stringify({ data: [{ id: 'grok-4.7' }] }), { status: 200 }); },
+  });
+  assert.equal(asked, 'https://api.x.ai/v1/models');
+  assert.deepEqual(listed, { ok: true, models: [{ id: 'grok-4.7', name: 'grok-4.7' }] });
+  const refused = await listServiceModels({
+    format: 'chat', baseUrl: 'https://api.openai.com/v1', key: 'bad',
+    fetch: async () => new Response('{}', { status: 401 }),
+  });
+  assert.equal(refused.code, 'key-refused');
+  const dir = mkdtempSync(join(tmpdir(), 'of-roster-models-'));
+  const r = roster(dir, async () => new Response(JSON.stringify({ data: [{ id: 'grok-4' }] }), { status: 200 }));
+  await r.saveOwnModel({ format: 'responses', baseUrl: 'https://api.x.ai/v1', model: 'grok-4', key: 'xai-kept' });
+  const again = await r.listOwnModels({ format: 'responses', baseUrl: 'https://api.x.ai/v1' });
+  assert.equal(again.ok, true);
+  assert.deepEqual(again.models, [{ id: 'grok-4', name: 'grok-4' }]);
 });
 
 test('a model is kept only once its service took the key with a picture; one that cannot read it is refused', async () => {

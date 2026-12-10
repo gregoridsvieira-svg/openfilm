@@ -346,3 +346,80 @@ export function StorageGroup({ titled = true }: { titled?: boolean }) {
     </SettingsGroup>
   );
 }
+
+/** General: the folder new projects are saved in, the same choice as Storage. */
+export function ProjectsFolderSettings() {
+  const t = useT();
+  const [where, setWhere] = React.useState<StudioLocations | null>(null);
+  const [busy, setBusy] = React.useState(false);
+  const [typing, setTyping] = React.useState<string | null>(null);
+  const [error, setError] = React.useState<string | null>(null);
+  const [asking, setAsking] = React.useState<string | null | undefined>(undefined);
+  const load = React.useCallback(() => { void api.locations().then(setWhere).catch(() => {}); }, []);
+  React.useEffect(load, [load]);
+  if (!where) return null;
+  const projects = where.projects;
+  const apply = async (folder: string | null, move: boolean) => {
+    setBusy(true);
+    setError(null);
+    try {
+      const done = await api.moveLibrary(folder, move);
+      setWhere(done.locations);
+      setTyping(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const keep = (folder: string | null) => {
+    if (projects.count > 0 && (folder ?? projects.default) !== projects.path) setAsking(folder);
+    else void apply(folder, false);
+  };
+  const change = async () => {
+    const ask = { title: t('settings.storage.projectsPick'), button: t('settings.storage.pickButton'), at: projects.path };
+    try {
+      const pick = studioHost?.folders?.pick;
+      const picked = pick ? await pick(ask) : await api.pickFolder(ask.title, ask.at);
+      if (picked) keep(picked);
+    } catch {
+      setTyping(projects.path);
+    }
+  };
+  return (
+    <SettingsGroup title={t('settings.storage.projects')}>
+      <SettingsItem
+        title={t('settings.storage.projects')}
+        description={(
+          <>
+            {typing !== null ? (
+              <form className="mt-2 flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); if (!busy && typing.trim()) keep(typing.trim()); }}>
+                <SettingsField autoFocus value={typing} onChange={(e) => setTyping(e.target.value)} spellCheck={false}
+                  aria-label={t('settings.storage.projects')} className="font-mono text-[13px]" />
+                <SettingsButton type="submit" variant="primary" disabled={busy || !typing.trim()}>{t('settings.storage.save')}</SettingsButton>
+              </form>
+            ) : <span className="mt-1 block break-all font-mono text-[13px]" title={projects.path}>{projects.path}</span>}
+            {error ? <span className={`mt-1 block ${settingsError}`} role="alert">{error}</span> : null}
+          </>
+        )}
+        control={(
+          <>
+            {projects.chosen ? <SettingsButton variant="quiet" disabled={busy} onClick={() => keep(null)}>{t('settings.storage.reset')}</SettingsButton> : null}
+            <SettingsButton disabled={busy} onClick={() => void api.openLocation('projects').catch(() => {})}>{t('settings.storage.show')}</SettingsButton>
+            <SettingsButton disabled={busy} onClick={() => void change()}>{t('settings.storage.change')}</SettingsButton>
+          </>
+        )}
+      />
+      <ConfirmDialog
+        open={asking !== undefined}
+        title={t('settings.storage.moveTitle')}
+        description={asking !== undefined ? t('settings.storage.moveDesc').replace('{count}', String(projects.count)).replace('{from}', () => projects.path).replace('{to}', () => asking ?? projects.default) : undefined}
+        confirmLabel={t('settings.storage.moveYes')}
+        altLabel={t('settings.storage.moveNo')}
+        onConfirm={() => { const folder = asking ?? null; setAsking(undefined); void apply(folder, true); }}
+        onAlt={() => { const folder = asking ?? null; setAsking(undefined); void apply(folder, false); }}
+        onCancel={() => setAsking(undefined)}
+      />
+    </SettingsGroup>
+  );
+}

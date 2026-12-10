@@ -154,8 +154,8 @@ export function videosFolder({ platform = process.platform, home = homedir(), wi
   return folder;
 }
 
-/** Where new projects go unless the person chose: OPENFILM_LIBRARY, else OpenFilm/Projects in the videos folder (~/Movies on macOS). */
-export const libraryDefault = () => process.env.OPENFILM_LIBRARY || join(videosFolder(), 'OpenFilm', 'Projects');
+/** Where new projects go unless the person chose: OPENFILM_LIBRARY, else Master Copy/Projects in the videos folder (~/Movies on macOS). */
+export const libraryDefault = () => process.env.OPENFILM_LIBRARY || join(videosFolder(), 'Master Copy', 'Projects');
 
 /**
  * Where exports go unless a folder is picked when exporting: OPENFILM_EXPORTS, else `exports` in OPENFILM_HOME when

@@ -46,6 +46,21 @@
 :global([data-host-titlebar-inset='none']) .header[data-sidebar-docked] { --corner-inset: 13px; }
 .windowInset { flex: none; width: var(--corner-inset); align-self: stretch; }
 .sidebarCorner { position: absolute; inset: 0 auto 0 0; z-index: 2; -webkit-app-region: no-drag; app-region: no-drag; }
+/* Copy | Editor, in the bar's own row, to the right of the workbench tabs. A control painted over the center
+   sat on top of those tabs and took their clicks. */
+.superficie {
+  position: relative; z-index: 2; flex: none; align-self: center; margin-inline: 10px 8px;
+  display: flex; gap: 2px; padding: 2px; border-radius: 999px;
+  background: color-mix(in srgb, #b3a8ff 14%, #161616); border: 1px solid color-mix(in srgb, #b3a8ff 42%, transparent);
+  -webkit-app-region: no-drag; app-region: no-drag;
+}
+.header[data-side-page] .superficie { display: none; }
+.superficie button {
+  border: 0; border-radius: 999px; padding: 5px 14px; font: 600 12px/1 Inter, system-ui, sans-serif; cursor: pointer;
+  -webkit-app-region: no-drag; app-region: no-drag;
+}
+.superficie button[aria-pressed='true'] { background: #b3a8ff; color: #161226; cursor: default; }
+.superficie button:not([aria-pressed='true']) { background: transparent; color: #f2f2f2; }
 /* placed from the bar's top, not its padding: under macOS's 1px outline, as the bar's own content is (padding-top
    above), so the sidebar's button and the steps are on the middle the page's title and the window's controls are on */
 :global([data-host-titlebar-inset='controls']) .sidebarCorner { top: 1px; }

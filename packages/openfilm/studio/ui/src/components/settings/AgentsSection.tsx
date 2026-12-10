@@ -437,7 +437,7 @@ export function AgentsSection() {
   const helpError = helpAgent ? error?.id === help ? error.text : helpAgent.error ?? (helpAgent.problem ? `${t('settings.agents.unreadable')} ${helpAgent.problem}` : undefined) : undefined;
   const byId = (id: HostAgentId) => list.find((a) => a.id === id);
   /* always listed: Codex, Claude Code, OpenFilm and your own key; the others appear here once switched on */
-  const always = (['codex', 'claude', 'openfilm', 'byok'] as const).map(byId).filter((a): a is HostAgent => Boolean(a));
+  const always = (['codex', 'claude', 'byok'] as const).map(byId).filter((a): a is HostAgent => Boolean(a));
   const others = list.filter((a) => OWN.includes(a.id) && !always.includes(a));
   const more = others.filter((a) => !a.shown).sort((a, b) => (MORE_ORDER[a.id] ?? 2) - (MORE_ORDER[b.id] ?? 2));
   const openfilmAgent = byId('openfilm');
@@ -600,6 +600,8 @@ function OwnModelForm({ model, models, onDone }: { model?: HostOwnModel; models:
   const official = FORMATS.find((f) => f.value === format)!;
   const [baseUrl, setBaseUrl] = React.useState(model?.baseUrl ?? official.address);
   const [modelId, setModelId] = React.useState(model?.model ?? '');
+  const [catalog, setCatalog] = React.useState<Array<{ id: string; name: string }> | null>(null);
+  const [listing, setListing] = React.useState(false);
   const [key, setKey] = React.useState('');
   const [effort, setEffort] = React.useState<HostByokEffort>({ levels: model?.levels ?? ['auto'], effort: model?.effort ?? 'auto' });
   const [contextText, setContextText] = React.useState(model?.context ? String(model.context) : '');
@@ -612,6 +614,22 @@ function OwnModelForm({ model, models, onDone }: { model?: HostOwnModel; models:
   const pickFormat = (next: HostByokFormat) => {
     if (FORMATS.some((f) => f.address === baseUrl.trim()) || !baseUrl.trim()) setBaseUrl(FORMATS.find((f) => f.value === next)!.address);
     setFormat(next);
+    setCatalog(null);
+  };
+  const choices = catalog ?? (modelId.trim() ? [{ id: modelId.trim(), name: modelId.trim() }] : []);
+  const canList = Boolean(baseUrl.trim() && (key.trim() || model || sameService) && host?.listOwnModels);
+  const listModels = () => {
+    if (!host?.listOwnModels || !canList || listing) return;
+    setListing(true);
+    setState((s) => ({ ...s, error: null }));
+    void host.listOwnModels({ ...(model ? { id: model.id } : {}), format, baseUrl, ...(key.trim() ? { key } : {}) })
+      .then((r) => {
+        if (!r.ok) { setListing(false); setState({ busy: false, error: ownModelError(r, t) || t('settings.agents.failed') }); return; }
+        setCatalog(r.models);
+        setModelId((current) => (r.models.some((m) => m.id === current) ? current : r.models[0]?.id ?? current));
+        setListing(false);
+      })
+      .catch((e: unknown) => { setListing(false); setState({ busy: false, error: e instanceof Error ? e.message : String(e) }); });
   };
   const ready = modelId.trim() && baseUrl.trim() && (key.trim() || model || sameService) && context;
   const save = () => {
@@ -637,12 +655,22 @@ function OwnModelForm({ model, models, onDone }: { model?: HostOwnModel; models:
       </div>
       <div className="flex items-center gap-2">
         {label(t('settings.agents.address'))}
-        <SettingsField value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder={official.address} aria-label={t('settings.agents.address')} spellCheck={false} />
+        <SettingsField value={baseUrl} onChange={(e) => { setBaseUrl(e.target.value); setCatalog(null); }} placeholder={official.address} aria-label={t('settings.agents.address')} spellCheck={false} />
       </div>
       <div className="flex items-center gap-2">
         {label(t('settings.agents.model'))}
-        <SettingsField value={modelId} onChange={(e) => setModelId(e.target.value)} placeholder={t('settings.agents.modelPlaceholder')} aria-label={t('settings.agents.model')}
-          className="font-mono placeholder:font-sans" spellCheck={false} />
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          {choices.length ? (
+            <SettingsSelect<string> label={t('settings.agents.model')} value={modelId} onChange={setModelId} width={280}
+              options={choices.map((m) => ({ value: m.id, label: m.name === m.id ? m.id : `${m.name} · ${m.id}` }))} />
+          ) : (
+            <span className="min-w-0 flex-1 truncate text-[13px] text-[var(--text-faint)]">{t('settings.agents.modelListHint')}</span>
+          )}
+          <SettingsButton type="button" disabled={!canList || listing} onClick={listModels}>
+            {listing ? <Loader2 size={15} className="animate-spin" aria-hidden /> : null}
+            {listing ? t('settings.agents.listingModels') : t('settings.agents.listModels')}
+          </SettingsButton>
+        </div>
       </div>
       <div className="flex items-center gap-2">
         {label(t('settings.agents.key'))}

@@ -128,7 +128,11 @@
     "wordFx_bump": "통통 강조",
     "wordFx_mark": "하이라이트",
     "wordFx_box": "배경 상자",
-    "wordFx_underline": "밑줄"
+    "wordFx_underline": "밑줄",
+    "wordFx_slam": "낙하",
+    "wordFx_punch": "펀치",
+    "wordFx_wipe": "와이프",
+    "wordFx_shake": "흔들림"
   },
   "clipAttrs": {
     "blend": "혼합 (불투명도, 혼합 모드)",

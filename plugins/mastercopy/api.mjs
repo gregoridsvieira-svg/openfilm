@@ -48,7 +48,7 @@ export function criarApi(conexao, f = fetch) {
     },
     async baixar(caminho, destino) {
       if (fs.existsSync(destino) && fs.statSync(destino).size > 0) return destino;
-      if (!/^\/api\/desktop\/arquivo\/(lipsync|audio|avatar|drive|miniatura|geracao)\/\d+$/.test(caminho)) throw new ErroPainel("Arquivo fora do acervo do painel.", 400);
+      if (!/^\/api\/desktop\/arquivo\/(lipsync|audio|avatar|drive|miniatura|geracao|fala-capa|peca-capa)\/\d+$/.test(caminho)) throw new ErroPainel("Arquivo fora do acervo do painel.", 400);
       const r = await f(url(caminho), { headers: { ...cabecalhos(), Accept: "*/*" } });
       if (!r.ok || !r.body) {
         if (r.status === 401) throw new ErroPainel("O app foi desconectado do painel. Conecte de novo.", 401);

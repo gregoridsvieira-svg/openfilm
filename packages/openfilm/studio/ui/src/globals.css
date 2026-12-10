@@ -92,10 +92,10 @@
   --primary-hover: #353535;
   --on-primary: #ffffff;
 
-  --accent: #006b73;
-  --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+  --accent: #6e5ce6;
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
   --on-accent: #ffffff;
-  --switch-on: #007d85;
+  --switch-on: #5b4ad4;
   --bg-picked: var(--bg-selected);
   --text-selection: color-mix(in srgb, var(--accent) 24%, transparent);
 
@@ -158,9 +158,9 @@
   --folder-front: #dedede;
   --folder-front-hi: #ececec;
 
-  --brand-wind-from: #2f9e63;
-  --brand-wind-mid: #3cbc93;
-  --brand-wind-to: #55bfd0;
+  --brand-wind-from: #6e5ce6;
+  --brand-wind-mid: #8b7bff;
+  --brand-wind-to: #b3a8ff;
 }
 
 /* ── Dark ── */
@@ -200,11 +200,11 @@
   --primary-hover: #ffffff;
   --on-primary: #0a0a0c;
 
-  /* what is picked: words in this cyan, plainly apart from the others' white */
-  --accent: #00bec8;
-  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
-  --on-accent: #00262a;
-  --switch-on: #009aa4;
+  /* what is picked: the panel's lilac, plainly apart from the others' white */
+  --accent: #b3a8ff;
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+  --on-accent: #161226;
+  --switch-on: #8b7bff;
   --bg-picked: var(--bg-selected);
   --text-selection: color-mix(in srgb, var(--accent) 30%, transparent);
 
@@ -262,9 +262,9 @@
   --folder-front: #4d4d4d;
   --folder-front-hi: #5a5a5a;
 
-  --brand-wind-from: #5ecb92;
-  --brand-wind-mid: #66d8b8;
-  --brand-wind-to: #7fd3e4;
+  --brand-wind-from: #8b7bff;
+  --brand-wind-mid: #b3a8ff;
+  --brand-wind-to: #d4ccff;
 }
 
 * {

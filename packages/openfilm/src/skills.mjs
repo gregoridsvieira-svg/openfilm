@@ -250,7 +250,7 @@ export function discoverSkills() {
 }
 /**
  * The person's own skills: OPENFILM_SKILLS, else `Skills/` beside the default projects library (OPENFILM_LIBRARY, else
- * ~/Movies/OpenFilm/Projects on macOS, OpenFilm/Projects in the Videos folder elsewhere: locations.mjs libraryDefault). They stay
+ * ~/Movies/Master Copy/Projects on macOS, Master Copy/Projects in the Videos folder elsewhere: locations.mjs libraryDefault). They stay
  * there when new projects are set to go elsewhere.
  */
 export const mySkillsDir = () => process.env.OPENFILM_SKILLS || join(dirname(libraryDefault()), 'Skills');

@@ -38,6 +38,10 @@ export const WORD_EFFECTS: readonly WordEffect[] = [
   { id: 'mark', past: { animation: 'wfx-mark 0.6s ease-out both' }, frames: `from { background: ${C}; color: #000 } to { background: transparent }`, color: true },
   { id: 'box', past: { background: C, color: '#000' }, color: true },
   { id: 'underline', past: { 'text-decoration': `underline ${C}`, 'text-decoration-thickness': '0.1em', 'text-underline-offset': '0.15em' }, color: true },
+  { id: 'slam', future: { opacity: '0' }, past: { ...BOX, animation: 'wfx-slam 0.28s cubic-bezier(.2, .9, .2, 1) both' }, frames: 'from { opacity: 0; transform: translateY(-0.55em) scale(1.18) } to { opacity: 1; transform: none }' },
+  { id: 'punch', past: { ...BOX, animation: 'wfx-punch 0.32s cubic-bezier(.2, 1.4, .4, 1) both' }, frames: `0% { transform: scale(1.45); color: ${C} } 100% { transform: none }`, color: true },
+  { id: 'wipe', past: { animation: 'wfx-wipe 0.35s ease-out both' }, frames: 'from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0 0 0 0) }' },
+  { id: 'shake', past: { ...BOX, animation: 'wfx-shake 0.4s ease-out both' }, frames: '0% { transform: none } 20% { transform: translateX(-0.08em) } 40% { transform: translateX(0.08em) } 60% { transform: translateX(-0.04em) } 100% { transform: none }' },
 ];
 
 const PAST = '::cue(:past)';

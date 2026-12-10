@@ -1,7 +1,7 @@
 import type { ModelSpec } from './make';
 import type { HostWritingModel } from './host';
 import type { ProviderVerb, ProvidersState } from './providers';
-import { modelsOf, resolvePick, wayOf, type CatalogModel, type Pick } from './models.ts';
+import { madeWithOf, modelsOf, resolvePick, wayOf, type CatalogModel, type Pick } from './models.ts';
 import type { ResourceDragItem } from './resource-drag';
 
 export const GENERATABLE = ['media', 'voice', 'captions', 'template', 'sound', 'music', 'text', 'sticker', 'filter', 'effect', 'transition'] as const;
@@ -31,12 +31,17 @@ export function generationFits(kind: GenerationKind, entry: CatalogModel | { spe
 }
 
 /**
- * What the pane makes with: the model it picked (`pick`), else what the kind is made with now, else the first model that
- * fits and can run; as a run sends it (who runs it, its id there), its name and what it makes. null: none can run.
+ * What the pane makes with: the model it picked (`pick`), else the model this person chose in Settings.
+ * Neither: null, so a key already on the computer is not used while the row still says the panel's default.
  */
 export function generationModel(state: ProvidersState | null, kind: GenerationKind, pick: Pick | null): GenerationModel | null {
   const verb = GENERATION_VERBS[kind];
   if (!verb) return null;
+  /* No model named here, and none chosen in Settings: the panel's default. Do not take the first key on this computer. */
+  if (!pick?.via) {
+    const own = madeWithOf(state, verb);
+    if (!own || 'off' in own) return null;
+  }
   const shown = resolvePick(state, verb, pick);
   const entry = shown?.way && generationFits(kind, shown.entry) ? shown.entry : modelsOf(state, verb).find((e) => wayOf(e) && generationFits(kind, e));
   const way = entry && (shown?.entry === entry ? shown.way : wayOf(entry));

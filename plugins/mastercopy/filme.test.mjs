@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { caixa, emFaixas, filmHtml, segundos, srtParaVtt } from "./filme.mjs";
+import { caixa, emFaixas, filmHtml, rostoNoModo, segundos, srtParaVtt } from "./filme.mjs";
 
 test("segundos em três casas", () => {
   assert.equal(segundos(1_500_000), "1.500");
@@ -58,4 +58,32 @@ test("o plano vira faixas: legenda e b-roll por cima da fala", () => {
   assert.match(filme.vtt, /Olha/);
   assert.equal(filme.camadas, 4);
   assert.ok(filme.avisos.some((a) => a.includes("fade")));
+});
+
+test("dividida põe o rosto em cima e o b-roll embaixo", () => {
+  const rosto = rostoNoModo("dividida", 1080, 1920);
+  assert.equal(rosto.top, 0);
+  assert.equal(rosto.height, 960);
+  const plano = {
+    largura: 1080, altura: 1920,
+    base: { nome_arquivo: "lipsync.mp4" },
+    aroll: [{ src_in_us: 0, t_start_us: 0, t_end_us: 4_000_000 }],
+    inserts: [{ nome_arquivo: "prova.jpg", tipo: "imagem", modo: "dividida", t_start_us: 1_000_000, t_end_us: 3_000_000 }],
+  };
+  const filme = filmHtml(plano, (item) => `assets/${item.nome_arquivo}`);
+  assert.ok(filme.html.indexOf("lipsync.mp4") < filme.html.indexOf("prova.jpg"));
+  assert.match(filme.html, /id="fala-2"[^>]*top: 0px; width: 1080px; height: 960px/);
+  assert.match(filme.html, /id="broll-[^>]*top: 960px/);
+});
+
+test("tela cheia tira o rosto enquanto o b-roll cobre o quadro", () => {
+  const plano = {
+    largura: 1080, altura: 1920,
+    base: { nome_arquivo: "lipsync.mp4" },
+    aroll: [{ src_in_us: 0, t_start_us: 0, t_end_us: 4_000_000 }],
+    inserts: [{ nome_arquivo: "cheio.jpg", tipo: "imagem", modo: "cheio", t_start_us: 1_000_000, t_end_us: 2_000_000 }],
+  };
+  const filme = filmHtml(plano, (item) => `assets/${item.nome_arquivo}`);
+  assert.equal(filme.html.match(/id="fala-/g).length, 2);
+  assert.ok(filme.html.indexOf("lipsync.mp4") < filme.html.indexOf("cheio.jpg"));
 });

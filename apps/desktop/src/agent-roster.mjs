@@ -61,7 +61,7 @@ export const BYOK_FORMATS = Object.freeze({
 });
 
 /* the person's other agents: not shown until connected or switched on */
-const DEFAULT_SHOWN = { openfilm: true, codex: true, claude: true, byok: false };
+const DEFAULT_SHOWN = { openfilm: false, codex: true, claude: true, byok: false };
 /* Codex is used as it is signed in on the computer from the start; Claude Code only once the person connects it, which
    signs in to their Claude subscription the first time */
 const DEFAULT_DISCONNECTED = Object.freeze(['claude']);
@@ -74,8 +74,8 @@ const DEFAULT_DISCONNECTED = Object.freeze(['claude']);
 const SIGN_IN_WAIT = { ms: 15 * 60_000, pollMs: 1000 };
 const INSTALL_WAIT = { ms: 15 * 60_000, pollMs: 3000 };
 
-/** A red 16 × 16 picture, for asking a model whether it reads pictures. */
-const PROBE_PNG = 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGN4pqFBEmIY1TCqYfhqAACM5TYQULtblwAAAABJRU5ErkJggg==';
+/** A red 32 × 32 picture, for asking a model whether it reads pictures. 16 × 16 is under the 512 pixels the Grok API accepts. */
+const PROBE_PNG = 'iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAKUlEQVR4nO3NMQ0AAAgDsOmafoShgoOkSf9m2lMRCAQCgUAgEAgEX4IF75/gPb/wPqAAAAAASUVORK5CYII=';
 const PROBE_TEXT = 'What color is this picture? One word.';
 
 function readJson(path, fallback) {
@@ -154,6 +154,67 @@ export function keyAddress(baseUrl) {
   if (url.protocol === 'https:') return true;
   const host = url.hostname.replace(/^\[|\]$/g, '').toLowerCase();
   return url.protocol === 'http:' && (host === 'localhost' || host.endsWith('.localhost') || host === '::1' || /^127(\.\d{1,3}){3}$/.test(host));
+}
+
+/** Where a service lists the models this key can use. Anthropic is under /v1; the other two already include it in the address. */
+export function modelsRequest(format, baseUrl, key) {
+  const base = baseUrl.replace(/\/+$/, '');
+  if (format === 'anthropic') {
+    return { url: `${base}/v1/models?limit=100`, headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' } };
+  }
+  return { url: `${base}/models`, headers: { authorization: `Bearer ${key}` } };
+}
+
+/** Model ids from a list response: `{ data: [{ id }] }`, `{ models: [...] }`, or a bare array. Each id once, in order. */
+export function modelsFromBody(body) {
+  const raw = Array.isArray(body) ? body : Array.isArray(body?.data) ? body.data : Array.isArray(body?.models) ? body.models : [];
+  const seen = new Set();
+  const models = [];
+  for (const item of raw) {
+    const id = String(typeof item === 'string' ? item : (item?.id ?? '')).trim();
+    if (!id || id.length > 160 || seen.has(id)) continue;
+    seen.add(id);
+    const name = String((item && typeof item === 'object' ? item.display_name ?? item.name : '') ?? '').trim();
+    models.push({ id, name: name && name !== id ? name : id });
+    if (models.length >= 400) break;
+  }
+  return models;
+}
+
+/**
+ * The models a key can use at this address, as the service lists them. The same refusal words as a picture check
+ * (a key the service will not take, a page where the API should be). An empty list is `no-catalog`.
+ * @param {{ format: string, baseUrl: string, key: string, fetch?: typeof fetch }} o
+ */
+export async function listServiceModels({ format, baseUrl, key, fetch: fetchImpl = fetch }) {
+  if (!Object.hasOwn(BYOK_FORMATS, format)) return { ok: false, error: 'Choose the API format.', code: 'no-format' };
+  const base = String(baseUrl ?? '').trim().replace(/\/+$/, '');
+  if (!keyAddress(base)) return { ok: false, error: 'The address has to start with https:// (or http:// for one on this computer).', code: 'address' };
+  const token = String(key ?? '').trim();
+  if (!token) return { ok: false, error: 'Paste the key.', code: 'no-key' };
+  const req = modelsRequest(format, base, token);
+  let res;
+  try {
+    res = await fetchImpl(req.url, { method: 'GET', headers: req.headers, signal: AbortSignal.timeout(30_000) });
+  } catch (e) {
+    const reason = e instanceof Error ? e.message : String(e);
+    return { ok: false, error: `The service could not be reached: ${reason}`, code: 'unreachable', reason };
+  }
+  const page = /text\/html/i.test(res.headers.get('content-type') ?? '');
+  const body = await res.text().catch(() => '');
+  if (res.status === 401 || res.status === 403) return { ok: false, error: 'The service did not accept this key.', code: 'key-refused' };
+  if (page || /^\s*</.test(body)) return { ok: false, error: `${req.url} answers with a web page (${res.status}), not the API: check the address and the API format.`, code: 'web-page', url: req.url, status: res.status };
+  let json = null;
+  try { json = JSON.parse(body); } catch { /* not a list */ }
+  if (!res.ok) {
+    const message = String(json?.error?.message ?? body).slice(0, 300);
+    if (res.status === 404 && !/model/i.test(message)) return { ok: false, error: `Nothing answers at ${req.url}: check the address and the API format.`, code: 'nothing-there', url: req.url };
+    if (message.trim()) return { ok: false, error: message };
+    return { ok: false, error: `The service answered ${res.status}.`, code: 'answered', status: res.status };
+  }
+  const models = modelsFromBody(json);
+  if (!models.length) return { ok: false, error: 'This key lists no models at this address.', code: 'no-catalog' };
+  return { ok: true, models };
 }
 
 /** One request, in the format's own shape, carrying a picture. */
@@ -299,7 +360,7 @@ export function createRoster(deps) {
     return AGENT_IDS.map((id) => ({
       id,
       name: AGENT_DEFINITIONS[id].name,
-      shown: choices.shown[id] ?? false,
+      shown: id === 'openfilm' ? false : (choices.shown[id] ?? false),
       ...stateOf(id),
       ...(live.errors[id] ? { error: live.errors[id] } : {}),
       ...(live.connectionIssues[id] ? { connectionIssue: { ...live.connectionIssues[id] } } : {}),
@@ -591,6 +652,24 @@ export function createRoster(deps) {
       save({ ...choices, shown: { ...choices.shown, [id]: shown === true } });
       if (id === 'openfilm') { if (shown) void deps.openfilm?.refresh(); }
       else if (shown && enabled(id) && deps.localAgent) void lookAgain(id, () => enabled(id));
+    },
+
+    /**
+     * The models this key can use at this address, as the service lists them. A key left empty is the one already
+     * kept for this model, or another model's on the same address. Nothing is saved.
+     * @param {{ id?: string, format: string, baseUrl?: string, key?: string }} config
+     */
+    async listOwnModels(config) {
+      const format = BYOK_FORMATS[config?.format];
+      if (!format) return { ok: false, error: 'Choose the API format.', code: 'no-format' };
+      const baseUrl = String(config.baseUrl || format.baseUrl).trim().replace(/\/+$/, '');
+      if (!keyAddress(baseUrl)) return { ok: false, error: 'The address has to start with https:// (or http:// for one on this computer).', code: 'address' };
+      const models = choices.byok?.models ?? [];
+      const before = config.id ? models.find((m) => m.id === config.id) : null;
+      const sameService = models.find((m) => m.id !== config.id && m.baseUrl === baseUrl && keyOf(m.id));
+      const key = String(config.key ?? '').trim() || (before ? keyOf(before.id) : null) || (sameService ? keyOf(sameService.id) : null);
+      if (!key) return { ok: false, error: 'Paste the key.', code: 'no-key' };
+      return listServiceModels({ format: config.format, baseUrl, key, fetch: deps.fetch });
     },
 
     /**

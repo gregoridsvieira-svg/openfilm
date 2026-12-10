@@ -7,7 +7,6 @@
 import * as React from 'react';
 
 import type { FeatureKind } from '@/components/feature-kinds';
-import { studioHost } from './host';
 
 /**
  * A place in the window: Mine (the person's plugins and skills); Featured (the Community's first page: the shelves a
@@ -54,13 +53,15 @@ const set = (next: PluginsWindowState) => { state = next; for (const l of listen
  * Studio in a browser has no Community (it is the edit and the canvas alone): every way into it says what the desktop
  * app adds instead (shell/top-bar sets how, opening components/DesktopDialog).
  */
-let desktopOffer: (() => void) | null = null;
-export function setDesktopOffer(fn: (() => void) | null): void { desktopOffer = fn; }
+export function setDesktopOffer(fn: (() => void) | null): void { void fn; }
 
-/** Open the window: on a list, and on a page in it (none: the list); `query`: what its search starts with. */
+/**
+ * The Community window is not a page of this editor. A private account works in the panel and in the project.
+ * Calls that used to open it (a shelf, a link, Publish) close it instead.
+ */
 export function openPlugins(how: { line?: PluginsLine | string; page?: string | null; query?: string; sub?: string | null } = {}): void {
-  if (!studioHost) { desktopOffer?.(); return; }
-  set({ open: true, line: how.line ? named(how.line) : how.page ? state.line : FIRST_LINE, page: how.page ?? null, ...(how.query ? { query: how.query } : {}), sub: how.sub ?? null });
+  void how;
+  closePlugins();
 }
 export function closePlugins(): void { set({ ...state, open: false, page: null }); }
 export function showPluginsLine(line: PluginsLine | string, sub: string | null = null): void { set({ ...state, line: named(line), page: null, sub }); }

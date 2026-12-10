@@ -128,7 +128,11 @@
     "wordFx_bump": "Rebote",
     "wordFx_mark": "Destello",
     "wordFx_box": "Caja",
-    "wordFx_underline": "Subrayado"
+    "wordFx_underline": "Subrayado",
+    "wordFx_slam": "Golpe",
+    "wordFx_punch": "Impacto",
+    "wordFx_wipe": "Barrido",
+    "wordFx_shake": "Sacudida"
   },
   "clipAttrs": {
     "blend": "Fusión (opacidad, modo de fusión)",

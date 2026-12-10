@@ -128,7 +128,11 @@
     "wordFx_bump": "Bounce",
     "wordFx_mark": "Flash",
     "wordFx_box": "Box",
-    "wordFx_underline": "Underline"
+    "wordFx_underline": "Underline",
+    "wordFx_slam": "Slam",
+    "wordFx_punch": "Punch",
+    "wordFx_wipe": "Wipe",
+    "wordFx_shake": "Shake"
   },
   "clipAttrs": {
     "blend": "Blending (opacity, blend mode)",

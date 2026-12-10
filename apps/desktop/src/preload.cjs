@@ -19,6 +19,10 @@ contextBridge.exposeInMainWorld('openfilmNative', {
   platform: process.platform,
   /* the app: its flavour and version, the layout it kept, ffmpeg and updates as they are */
   hello: () => ipcRenderer.invoke('desktop:hello'),
+  /* Copy or Editor: the copy panel is the other page of this window */
+  superficie: {
+    painel: (caminho) => ipcRenderer.invoke('desktop:superficie', { qual: 'painel', caminho: typeof caminho === 'string' ? caminho : null }),
+  },
   pathForFile: (file) => { try { return webUtils.getPathForFile(file); } catch { return ''; } },
   revealPath: (path) => ipcRenderer.invoke('desktop:reveal', String(path)),
   /* a folder the person picks (Studio's "Open…" on its Projects list, the export's "Save to"): its path, or null */
@@ -79,6 +83,7 @@ contextBridge.exposeInMainWorld('openfilmNative', {
     /* the whole diagnostic report on the clipboard (main.mjs): the chat's, by a turn that failed */
     copyReport: (options) => ipcRenderer.invoke('desktop:diagnostics:copy', options),
     saveOwnModel: (config) => ipcRenderer.invoke('desktop:agents:own-model', { config }),
+    listOwnModels: (config) => ipcRenderer.invoke('desktop:agents:own-models', { config }),
     removeOwnModel: (id) => ipcRenderer.invoke('desktop:agents:own-model-remove', { id }),
     /* the MCP servers the person added to it themselves, each let into OpenFilm or not (skills-ipc.mjs) */
     mcp: (id) => ipcRenderer.invoke('desktop:agents:mcp', { id }),

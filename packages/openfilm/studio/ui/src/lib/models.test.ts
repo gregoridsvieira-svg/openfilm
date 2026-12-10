@@ -14,9 +14,11 @@ const state = {
   defaults: { tts: { key: v4.key, via: 'elevenlabs', model: 'eleven_v4', chosen: false } },
 } as unknown as ProvidersState;
 
-test('a place\'s pick: the model it names, the way it names while that runs; else the default', () => {
+test('a place\'s pick: the model it names, the way it names while that runs; else a default this person chose', () => {
   assert.equal(keyOf('openfilm', 'elevenlabs/eleven_v4'), keyOf('elevenlabs', 'eleven_v4'));
-  const follows = resolvePick(state, 'tts', null);
+  assert.equal(resolvePick(state, 'tts', null), null, 'speech with no choice of their own stays on the panel');
+  const chosen = { ...state, defaults: { tts: { key: v4.key, via: 'elevenlabs', model: 'eleven_v4', chosen: true } } } as ProvidersState;
+  const follows = resolvePick(chosen, 'tts', null);
   assert.deepEqual([follows?.entry.key, follows?.way?.via, follows?.following], [v4.key, 'elevenlabs', true]);
   const credits = resolvePick(state, 'tts', { via: 'openfilm', model: 'elevenlabs/eleven_v4' });
   assert.deepEqual([credits?.entry.key, credits?.way?.pays, credits?.following], [v4.key, 'credits', false]);

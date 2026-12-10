@@ -128,7 +128,11 @@
     "wordFx_bump": "弾んで強調",
     "wordFx_mark": "ハイライト",
     "wordFx_box": "背景ボックス",
-    "wordFx_underline": "下線"
+    "wordFx_underline": "下線",
+    "wordFx_slam": "落下",
+    "wordFx_punch": "パンチ",
+    "wordFx_wipe": "ワイプ",
+    "wordFx_shake": "シェイク"
   },
   "clipAttrs": {
     "blend": "ブレンド（不透明度、描画モード）",

@@ -15,7 +15,7 @@
 import { onRevealInLibrary, takeRevealed, type Revealed } from '@/lib/library-reveal';
 import React from 'react';
 import { createPortal, flushSync } from 'react-dom';
-import { ArrowUpRight, AudioLines, BookmarkPlus, LibraryBig, ChevronDown, ChevronsLeft, ChevronsRight, FolderOpen, Package, Pencil, Plus, Search, Star, Trash2, Upload, X, Clapperboard, Clock, Folder, HardDrive, LayoutGrid, Info, RotateCcw, type LucideIcon } from 'lucide-react';
+import { AudioLines, BookmarkPlus, LibraryBig, ChevronDown, ChevronsLeft, ChevronsRight, FolderOpen, Package, Pencil, Plus, Search, Star, Trash2, X, Clapperboard, Clock, Folder, HardDrive, LayoutGrid, Info, RotateCcw, type LucideIcon } from 'lucide-react';
 import { useLanguage, useT } from '@/i18n';
 import { studioHost } from '@/lib/host';
 import { copyFromLibrary, inOrder, packKey, saveToEntry, shelfActions, useLibraryPlaces } from '@/lib/library-places';
@@ -26,11 +26,8 @@ import {
   BUILT_IN, TEXT_COMPONENT, askHere, toggleFavorite, builtInItem, prepareLibraryItem, isLibraryItemReady, libraryDragItem, libraryUrl, mayNeedFetch, nameOf, posterUrl, prepareTemplatePreview, previewUrl, setAdded, templateExamplePath, templatePreviewUrl,
   byOpenFilm, inLibrary, makerName, savePack, useLibraryAdded, useLibraryFavorites, useLibraryHere, useLibraryIndex, type HereState, type LibraryCategory, type LibraryItem, type LibraryPack,
 } from '@/lib/library';
-import { openPlugins } from '@/lib/plugins-window';
 import { sideHistory } from '@/lib/side-history';
-import { askShare } from '@/lib/community-share';
 import { OWN_KINDS, OWN_PACKS, ownPacks, packTitle, useOwnPacks, ownPacksKnown } from '@/lib/own-packs';
-import { COMMUNITY_ICON as Community, FEATURE_KINDS } from '../feature-kinds';
 import { ConfirmDialog } from '../ConfirmDialog';
 import { ContextMenu, type ContextMenuItem } from '../ContextMenu';
 import { clearResourceDrag, dragPicture, setResourceDragData, type ResourceKind } from '@/lib/resource-drag';
@@ -54,6 +51,9 @@ import { providerName } from '@/lib/providers';
 import { STARRED, VoicesPane, type VoiceSample } from './VoicesPane';
 import { GENERATABLE, type GenerationActions } from '@/lib/asset-generation';
 import { GenerationPane } from './GenerationPane';
+import { PainelAcervo } from './PainelAcervo';
+import { DrivePainel } from './DrivePainel';
+import { pluginApi } from '@/lib/plugin-api';
 import { packEntry, useSocial } from '@/lib/community-social';
 
 type OwnCategory = 'media' | 'voice' | 'captions' | 'cover' | 'coverPicture' | LibraryCategory;
@@ -222,6 +222,9 @@ export function LibraryDrawer({ media, mediaScope, onMediaScope, onUpload, onKee
   const CaptionsPane = usePart('drawer.captions');
   const CoversPane = usePart('drawer.covers');
   const t = useT();
+  React.useEffect(() => {
+    void pluginApi('mastercopy').get('pastas').then(() => refreshSaved()).catch(() => {});
+  }, []);
   const lang = useLanguage();
   const index = useLibraryIndex(true);
   /* the community's packs and things the person added: in the library beside OpenFilm's own */
@@ -472,8 +475,6 @@ export function LibraryDrawer({ media, mediaScope, onMediaScope, onUpload, onKee
     .map((g) => ({ id: g.id, name: nameOf(g.name, lang), mark: byOpenFilm(g.by) })),
     ...[...new Set((index?.items ?? []).filter((it) => it.cat === cat && it.by && it.group && inLibrary(it, added)).map((it) => it.group))]
       .filter((id) => !listed.some((g) => g.id === id)).map((id) => ({ id, name: id }))];
-  /* a kind the Community has: more of it found there, and a thing's page there (its preview, its pack) */
-  const inCommunity = (FEATURE_KINDS as readonly string[]).includes(cat);
   const [menu, setMenu] = React.useState<{ x: number; y: number; items: ContextMenuItem[] } | null>(null);
   /* the side bar's own: a line's menu (or the "+" one), a folder being renamed, one being made */
   const [railMenu, setRailMenu] = React.useState<{ x: number; y: number; flipTo?: number; items: ContextMenuItem[] } | null>(null);
@@ -499,11 +500,9 @@ export function LibraryDrawer({ media, mediaScope, onMediaScope, onUpload, onKee
     /* a media file of the Community's: kept as a file of the person's own too (a copy, theirs to change) */
     const keep = item.kind === 'file' ? saveToEntry(folders, { id: 'save', label: t('saved.add'), many: t('saved.addTo'), icon: <BookmarkPlus size={14} />,
       pick: (into) => keepInMine(`${BUILT_IN}/${item.id}`, into, nameOf(item.name, lang)) }) : [];
-    const details = inCommunity ? [{ id: 'details', label: t('assetDrawer.seeDetails'),
-      onSelect: () => openPlugins({ line: `kind:${cat as LibraryCategory}`, page: `asset:${item.id}` }) }] : [];
-    if (!keep.length && !details.length) return;
+    if (!keep.length) return;
     e.preventDefault();
-    setMenu({ x: e.clientX, y: e.clientY, items: [...keep, ...details] });
+    setMenu({ x: e.clientX, y: e.clientY, items: keep });
   };
   /* a thing of the library copied into one of the person's folders, said once it is there */
   const keepInMine = (from: string, into: string, name?: string) => {
@@ -607,6 +606,7 @@ export function LibraryDrawer({ media, mediaScope, onMediaScope, onUpload, onKee
     /** its maker took it out of the Community: said on its line (it still works, no longer updates) */ retired?: boolean;
     /** said under the pointer after a moment (its name, whose, how many) */ tip?: string };
   const railPick = (id: string): RailNode => ({ key: id || 'all', name: '', on: group === id && !(q && id !== RECORD), onPick: () => pickGroup(id) });
+  /* The Painel line spends the company key. This pane spends a key only after the person picks their own model. */
   const generationCategory = !browse && actions.generation && GENERATABLE.find((value) => value === cat);
   const generationNode = { ...railPick(GENERATE), name: t('assetGeneration.title') };
   const ofLine = (line: Line): RailNode => ({ key: line.key, name: line.name, on: lineOn(line), onPick: () => pickLine(line), line });
@@ -671,8 +671,6 @@ export function LibraryDrawer({ media, mediaScope, onMediaScope, onUpload, onKee
       /* made in the Library only (the chat's Assets is for using) */
       ...(browse ? [{ id: 'part', label: t('assetDrawer.newPart'), icon: <FolderOpen size={14} />, onSelect: () => setNaming({ what: 'part', id: pack.id }) }] : []),
       { id: 'reveal', label: t('projects.revealFolder'), icon: <FolderOpen size={14} />, onSelect: () => savedActions.reveal(pack.path) },
-      /* shared as it is: the Community's own kind of pack */
-      { id: 'share', label: t('assetDrawer.sharePackOne'), icon: <Upload size={14} />, onSelect: () => askShare([pack.path]) },
       { id: 'delete', label: t('assetDrawer.deletePack'), icon: <Trash2 size={14} />, danger: true, onSelect: () => void savedActions.remove(pack.path) },
     ];
   })() : line.kind === 'view' && line.key.startsWith(OWN_LINE) ? [
@@ -682,15 +680,11 @@ export function LibraryDrawer({ media, mediaScope, onMediaScope, onUpload, onKee
     ...(studioHost?.conversations ? [{ id: 'library', label: t('assetDrawer.manageInLibrary'), icon: <LibraryBig size={14} />, onSelect: () => sideHistory.open({ page: 'library', place: line.key, at: '' }) }] : []),
     { id: 'rename', label: t('assets.rename'), icon: <Pencil size={14} />, onSelect: () => setRenaming(line.key) },
     { id: 'reveal', label: t('projects.revealFolder'), icon: <FolderOpen size={14} />, onSelect: () => savedActions.reveal(line.key, Boolean(line.link)) },
-    /* a folder of the person's own: its media files, shared with the Community as a pack */
-    { id: 'publish', label: t('assetDrawer.shareToCommunity'), icon: <Upload size={14} />, onSelect: () => askShare([line.key]) },
     { id: 'delete', label: t(line.link ? 'resourceCenter.removeLink' : 'assets.delete'), icon: <Trash2 size={14} />, danger: true, onSelect: () => setGone(line) },
   ] : line.kind === 'pack' ? [
     /* named for the person alone (the pack keeps its own name: its details say it, and put it back) */
     ...(line.group ? [{ id: 'rename', label: t('assets.rename'), icon: <Pencil size={14} />, onSelect: () => setNaming({ what: 'alias', id: line.group!.replace(/^(?:art|tpl):/, '') }) }] : []),
     { id: 'details', label: t('assetDrawer.packDetails'), icon: <Info size={14} />, onSelect: () => { const f = factsOf(line); if (f) setDetails(f); } },
-    /* the Community's packs only: OpenFilm's own are not in the Community (they are its 官方) */
-    ...(inCommunity && !line.official ? [{ id: 'community', label: t('assetDrawer.seeInCommunity'), icon: <Community size={14} />, onSelect: () => openPlugins({ line: `kind:${cat as LibraryCategory}` }) }] : []),
     /* a pack of the Community's media: its files kept as a folder of the person's own too */
     ...(cat === 'media' && !line.official && line.group ? [{ id: 'save', label: t('assetDrawer.saveToMine'), icon: <BookmarkPlus size={14} />,
       onSelect: () => { const id = line.group!; void savePack(id, lang).then((path) => { refreshSaved(); setNotice(t('saved.added').replace('{n}', '1').replace('{place}', path.split('/').at(-1) ?? '')); },
@@ -787,6 +781,8 @@ export function LibraryDrawer({ media, mediaScope, onMediaScope, onUpload, onKee
     ...(cat === 'media' && !browse && libraryLine ? [{ ...ofLine(libraryLine), name: t('assetDrawer.railLibrary') }] : []),
     ...(otherLines.length ? [{ key: OTHER_PROJECTS, name: t('assetDrawer.otherProjects'), children: otherLines.map(ofLine) }] : []),
     ...(generationCategory ? [generationNode] : []),
+    ...(cat === 'media' && !browse && projectId ? [{ key: 'painel', name: 'Painel', on: group === 'painel' && !q, onPick: () => pickGroup('painel') }] : []),
+    ...(cat === 'media' && !browse && projectId ? [{ key: 'drive', name: 'Drive', on: group === 'drive' && !q, onPick: () => pickGroup('drive') }] : []),
   ];
   /* the packs, every one a line however it came (OpenFilm's, others' from the Community, the person's own), in the
      order the person dragged them to (OpenFilm's, others', their own until then); kept by a key the shelf keeps */
@@ -844,9 +840,7 @@ export function LibraryDrawer({ media, mediaScope, onMediaScope, onUpload, onKee
             <button type="button" aria-label={t('switcher.close')} onClick={() => setDetails(null)} className="-mr-1.5 -mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text)]"><X size={15} /></button>
           </div>
           <dl className="m-0 mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2.5 text-[12.5px] leading-5">
-            {row(t('assetDrawer.packAuthor'), details.by && !details.mine
-              ? <button type="button" onClick={() => { setDetails(null); openPlugins({ line: `author:${details.by}` }); }} className="truncate text-[var(--text)] underline-offset-2 hover:underline">@{details.by}</button>
-              : by || '—')}
+            {row(t('assetDrawer.packAuthor'), details.by && !details.mine ? <span className="truncate">@{details.by}</span> : by || '—')}
             {row(t('assetDrawer.packVersionLabel'), details.version ? `v${details.version}` : '—')}
             {row(t('assetDrawer.packCount'), t('assetDrawer.countItems').replace('{n}', details.count.toLocaleString()))}
             {row(t('assetDrawer.packLicense'), details.license || '—')}
@@ -978,11 +972,7 @@ export function LibraryDrawer({ media, mediaScope, onMediaScope, onUpload, onKee
           ...morePacks.map((p) => groupChip(`${GET}:${p.id}`, p.name, () => pickGroup(`${GET}:${p.id}`))),
         ]}
       </div>
-      {morePack ? <button type="button" onClick={() => getPack(morePack)} className="flex h-6 shrink-0 items-center rounded-md bg-[var(--accent)] px-2 text-[11px] font-medium text-[var(--accent-fg,#fff)]">{t('assetDrawer.getPack')}</button> : null}
-      <button type="button" title={t('assetDrawer.openInCommunity')} onClick={() => openPlugins(inCommunity ? { line: `kind:${cat as LibraryCategory}` } : {})}
-        className="flex h-6 shrink-0 items-center gap-0.5 rounded-md px-1.5 text-[11px] text-[var(--text-muted)] transition hover:bg-[var(--bg-hover)] hover:text-[var(--text)]">
-        {t('assetDrawer.openInCommunity')}<ArrowUpRight size={12} strokeWidth={2} aria-hidden />
-      </button>
+      {morePack ? <button type="button" onClick={() => getPack(morePack)} className="flex h-6 shrink-0 items-center rounded-md bg-[var(--accent)] px-2 text-[11px] font-medium text-[var(--on-accent)]">{t('assetDrawer.getPack')}</button> : null}
     </div>
   ) : null;
 
@@ -1163,7 +1153,9 @@ export function LibraryDrawer({ media, mediaScope, onMediaScope, onUpload, onKee
         <div className="relative flex min-h-0 min-w-0 flex-1 flex-col" data-studio-host-panel={ownShown ? undefined : ''}>
           {group === GENERATE && generationCategory && actions.generation ? (
             <GenerationPane key={generationCategory} category={generationCategory} actions={actions.generation} />
-          ) : ownShown ? <>{chipRow}{media(current.key.startsWith(OWN_LINE) ? null : kindsOf(cat))}</> : cat === 'captions' ? (captions && CaptionsPane ? <CaptionsPane actions={captions} source={group} /> : null)
+          ) : cat === 'media' && group === 'painel' && projectId ? <PainelAcervo projectId={projectId} />
+          : cat === 'media' && group === 'drive' && projectId ? <DrivePainel projectId={projectId} />
+          : ownShown ? <>{chipRow}{media(current.key.startsWith(OWN_LINE) ? null : kindsOf(cat))}</> : cat === 'captions' ? (captions && CaptionsPane ? <CaptionsPane actions={captions} source={group} /> : null)
             : cat === 'cover' || cat === 'coverPicture' ? (covers && CoversPane ? <CoversPane actions={covers} category={cat === 'cover' ? 'cover' : 'coverPicture'} line={group} /> : null)
             : (
             <>
@@ -1224,11 +1216,8 @@ export function LibraryDrawer({ media, mediaScope, onMediaScope, onUpload, onKee
                   q ? <Empty icon="search" text={t('assetDrawer.nothing').replace('{q}', query.trim())} />
                     : group === STARRED ? <Empty icon="star" text={t('assetDrawer.noFavorites')} />
                     : group === BOOKMARKED ? <Empty icon="community" text={t('social.savedNone')} />
-                    : getting ? <Empty icon="community" text={t('assetDrawer.communityMoreNone').replace('{kind}', kindName)}
-                        action={t('assetDrawer.openInCommunity')} block onAction={() => openPlugins(inCommunity ? { line: `kind:${cat as LibraryCategory}` } : {})} />
-                    /* nothing got from the Community yet: the way to get some, its kind's page there */
-                    : group === COMMUNITY_ALL ? <Empty icon="community" text={t('assetDrawer.communityNone').replace('{kind}', kindName)}
-                        action={t('assetDrawer.getMore')} block onAction={() => openPlugins(inCommunity ? { line: `kind:${cat as LibraryCategory}` } : {})} />
+                    : getting ? <Empty icon="community" text={t('assetDrawer.communityMoreNone').replace('{kind}', kindName)} />
+                    : group === COMMUNITY_ALL ? <Empty icon="community" text={t('assetDrawer.communityNone').replace('{kind}', kindName)} />
                     : cat === 'music' ? <Empty icon="music" text={t('assetDrawer.musicSoon')} action={askMusic ? t('assetDrawer.musicMake') : undefined}
                         onAction={() => askMusic?.({ text: t('assetDrawer.musicAsk'), refs: [] })} />
                         : null

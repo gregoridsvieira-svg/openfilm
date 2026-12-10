@@ -510,6 +510,12 @@ export const RELEASE: ReleaseNotes = {
         "kind": "fixed",
         "text": "DeepSeek Harness funciona con acceso completo, como los demás agentes, y ya no se niega a escribir fuera del proyecto."
       }
+    ],
+    "pt-BR": [
+      {
+        "kind": "new",
+        "text": "O editor abre em português. A conta é a do painel, e os projetos novos ficam em Vídeos/Master Copy/Projects."
+      }
     ]
   }
 };

@@ -273,6 +273,8 @@ export interface StudioHost {
      * own, or takes the one of another model on the same address.
      */
     saveOwnModel: (config: HostOwnModelConfig) => Promise<{ ok: true; id: string } | { ok: false; error: string; code?: string; url?: string; status?: number; reason?: string }>;
+    /** The models this key can use at this address, as the service lists them. A key left empty is one already kept. */
+    listOwnModels?: (config: { id?: string; format: HostByokFormat; baseUrl?: string; key?: string }) => Promise<{ ok: true; models: Array<{ id: string; name: string }> } | { ok: false; error: string; code?: string; url?: string; status?: number; reason?: string }>;
     removeOwnModel: (id: string) => Promise<unknown>;
     /**
      * The MCP servers the person added to an agent themselves (its maker's not among them), each let into the app or

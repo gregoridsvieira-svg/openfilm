@@ -20,19 +20,67 @@ export function emFaixas(itens) {
   return faixas;
 }
 
-/** Caixa no palco. "canto" e "dividida" ocupam uma região. O resto cobre o quadro. */
+/** Caixa da mídia. A ficha e a timeline usam os mesmos nomes. */
 export function caixa(modo, W, H) {
-  if (modo === "canto") {
+  if (modo === "canto" || modo === "flutuante") {
     const margem = Math.round(Math.min(W, H) * 0.04);
     const w = Math.round(W * 0.42);
     const h = Math.round(H * 0.28);
-    return { left: W - margem - w, top: H - margem - h, width: w, height: h, fit: "contain" };
+    const esquerda = modo === "flutuante";
+    return {
+      left: esquerda ? margem : W - margem - w,
+      top: H - margem - h,
+      width: w,
+      height: h,
+      fit: modo === "canto" ? "contain" : "cover",
+      camada: "frente",
+    };
   }
   if (modo === "dividida" || modo === "dividida_cima") {
     const h = Math.round(H / 2);
-    return { left: 0, top: modo === "dividida_cima" ? 0 : H - h, width: W, height: h, fit: "cover" };
+    return { left: 0, top: modo === "dividida_cima" ? 0 : H - h, width: W, height: h, fit: "cover", camada: "fundo" };
   }
   return null;
+}
+
+/** Onde o rosto fica enquanto a mídia está na tela. "oculto" tira o rosto; null deixa o quadro inteiro. */
+export function rostoNoModo(modo, W, H) {
+  const h = Math.round(H / 2);
+  if (modo === "dividida") return { left: 0, top: 0, width: W, height: h, fit: "cover" };
+  if (modo === "dividida_cima") return { left: 0, top: H - h, width: W, height: h, fit: "cover" };
+  if (modo === "janela") {
+    const w = Math.round(W * 0.36);
+    const alt = Math.round(w * 1.3);
+    return { left: W - w - 36, top: Math.round(H * 0.07), width: w, height: alt, fit: "cover" };
+  }
+  if (modo === "cheio" || modo === "zoom" || modo === "deslize") return "oculto";
+  return null;
+}
+
+function mudaORosto(modo) {
+  return rostoNoModo(modo, 2, 2) != null;
+}
+
+function fatiasDoRosto(trecho, inserts) {
+  const ini = trecho.t_start_us;
+  const fim = trecho.t_end_us;
+  const marcas = [ini, fim];
+  for (const ins of inserts) {
+    if (!mudaORosto(ins.modo) || !(ins.t_end_us > ini) || !(ins.t_start_us < fim)) continue;
+    if (ins.t_start_us > ini) marcas.push(ins.t_start_us);
+    if (ins.t_end_us < fim) marcas.push(ins.t_end_us);
+  }
+  const pontos = [...new Set(marcas)].sort((a, b) => a - b);
+  const fatias = [];
+  for (let i = 0; i < pontos.length - 1; i++) {
+    const a = pontos[i];
+    const b = pontos[i + 1];
+    if (!(b > a)) continue;
+    const meio = (a + b) / 2;
+    const cobre = inserts.find((ins) => mudaORosto(ins.modo) && ins.t_start_us <= meio && ins.t_end_us >= meio);
+    fatias.push({ ...trecho, t_start_us: a, t_end_us: b, src_in_us: (trecho.src_in_us ?? 0) + (a - ini), modoRosto: cobre?.modo ?? null });
+  }
+  return fatias.length ? fatias : [trecho];
 }
 
 export function srtParaVtt(srt) {
@@ -64,12 +112,17 @@ function ehImagem(item) {
   return tipo === "imagem" || tipo === "image" || /\.(png|jpe?g|webp|gif)$/.test(nome);
 }
 
-function fragmento(item, imagem) {
+function fragmento(item, imagem, teto) {
   const ini = seg(item.src_in_us ?? 0);
   const dur = seg(item.t_end_us) - seg(item.t_start_us);
-  if (imagem) return `#t=0,${Math.max(dur, 0.001).toFixed(3)}`;
-  const fim = ini + Math.max(dur, 0.001);
-  return `#t=${ini.toFixed(3)},${fim.toFixed(3)}`;
+  let fim = imagem ? Math.max(dur, 0.001) : ini + Math.max(dur, 0.001);
+  if (Number.isFinite(teto) && teto > 0.05) {
+    const limite = Math.max(0.05, teto - 0.02);
+    if (ini >= limite) fim = Math.min(ini + 0.05, teto - 0.001);
+    else fim = Math.min(fim, limite);
+  }
+  if (imagem) return `#t=0,${Math.max(fim, 0.001).toFixed(3)}`;
+  return `#t=${Math.min(ini, fim - 0.001).toFixed(3)},${fim.toFixed(3)}`;
 }
 
 function fadeDe(item) {
@@ -88,7 +141,7 @@ function estiloCaixa(box) {
  * @param {object} plano
  * @param {(item: object, i: number) => string | null} arquivoDe caminho relativo já baixado, ou null se faltou
  */
-export function filmHtml(plano, arquivoDe) {
+export function filmHtml(plano, arquivoDe, duracaoDe = () => null) {
   const W = plano.largura || 1080;
   const H = plano.altura || 1920;
   const avisos = [...(plano.avisos ?? [])];
@@ -111,15 +164,24 @@ export function filmHtml(plano, arquivoDe) {
   const fala = [];
   for (const t of aroll) {
     if (!(t.t_end_us > t.t_start_us)) continue;
-    const src = arquivoDe(plano.base, n);
-    if (!src) continue;
-    const id = `fala-${fala.length + 1}`;
-    fala.push(clip("video", ` id="${id}" src="${esc(src + fragmento({ ...t, nome_arquivo: plano.base?.nome_arquivo }, false))}" at="${segundos(t.t_start_us)}"${fadeDe(t)}`));
-    n += 1;
+    for (const fatia of fatiasDoRosto(t, plano.inserts ?? [])) {
+      if (rostoNoModo(fatia.modoRosto, W, H) === "oculto") continue;
+      const src = arquivoDe(plano.base, n);
+      if (!src) continue;
+      const id = `fala-${fala.length + 1}`;
+      const frag = fragmento({ ...fatia, nome_arquivo: plano.base?.nome_arquivo }, false, duracaoDe(src));
+      if (duracaoDe(src) && frag !== fragmento({ ...fatia, nome_arquivo: plano.base?.nome_arquivo }, false)) avisos.push("Um trecho da fala passava do fim do arquivo e foi encurtado.");
+      const box = rostoNoModo(fatia.modoRosto, W, H);
+      fala.push(clip("video", ` id="${id}" src="${esc(src + frag)}" at="${segundos(fatia.t_start_us)}"${estiloCaixa(box === "oculto" ? null : box)}${fadeDe(fatia)}`));
+      n += 1;
+    }
   }
 
-  const brolls = [];
-  for (const faixa of emFaixas(plano.inserts ?? [])) {
+  const frente = [];
+  const fundo = [];
+  const montarBroll = (itens, destino) => {
+  const brolls = destino;
+  for (const faixa of emFaixas(itens)) {
     const linhas = [];
     for (const item of faixa) {
       const src = arquivoDe(item, n);
@@ -129,10 +191,17 @@ export function filmHtml(plano, arquivoDe) {
       const box = caixa(item.modo, W, H);
       const tag = img ? "img" : "video";
       const som = img ? "" : ` volume="0"`;
-      linhas.push(clip(tag, ` id="broll-${linhas.length + 1}-${brolls.length + 1}" src="${esc(src + fragmento(item, img))}" at="${segundos(item.t_start_us)}"${som}${estiloCaixa(box)}${fadeDe(item)}`));
+      const frag = fragmento(item, img, duracaoDe(src));
+      if (!img && duracaoDe(src) && frag !== fragmento(item, false)) avisos.push("Um b-roll passava do fim do arquivo e foi encurtado.");
+      linhas.push(clip(tag, ` id="broll-${linhas.length + 1}-${brolls.length + 1}" src="${esc(src + frag)}" at="${segundos(item.t_start_us)}"${som}${estiloCaixa(box)}${fadeDe(item)}`));
     }
     if (linhas.length) brolls.push(linhas);
   }
+  };
+  const inserts = plano.inserts ?? [];
+  montarBroll(inserts.filter((item) => caixa(item.modo, W, H)?.camada === "frente"), frente);
+  montarBroll(inserts.filter((item) => caixa(item.modo, W, H)?.camada !== "frente"), fundo);
+  const brolls = [...frente, ...fundo];
 
   const sons = { sfx: [], music: [] };
   for (const papel of ["sfx", "music"]) {
@@ -147,7 +216,9 @@ export function filmHtml(plano, arquivoDe) {
           volume = item.curva[Math.floor(item.curva.length / 2)].volume ?? volume;
           avisos.push("Uma curva de volume entrou como um nível só.");
         }
-        linhas.push(clip("audio", ` id="${papel}-${linhas.length + 1}-${sons[papel].length + 1}" src="${esc(src + fragmento(item, false))}" at="${segundos(item.t_start_us)}" volume="${Number(volume).toFixed(3)}"${fadeDe(item)}`));
+        const frag = fragmento(item, false, duracaoDe(src));
+        if (duracaoDe(src) && frag !== fragmento(item, false)) avisos.push("Um som passava do fim do arquivo e foi encurtado.");
+        linhas.push(clip("audio", ` id="${papel}-${linhas.length + 1}-${sons[papel].length + 1}" src="${esc(src + frag)}" at="${segundos(item.t_start_us)}" volume="${Number(volume).toFixed(3)}"${fadeDe(item)}`));
       }
       if (linhas.length) sons[papel].push(linhas);
     }
@@ -157,8 +228,9 @@ export function filmHtml(plano, arquivoDe) {
   if (plano.legenda_srt && srtParaVtt(plano.legenda_srt)) {
     faixas.push(`<section>\n  <track src="captions.vtt" kind="captions" srclang="pt" label="Português">\n</section>`);
   }
-  for (const linhas of brolls) faixas.push(`<section>\n  ${linhas.join("\n  ")}\n</section>`);
+  for (const linhas of frente) faixas.push(`<section>\n  ${linhas.join("\n  ")}\n</section>`);
   if (fala.length) faixas.push(`<section>\n  ${fala.join("\n  ")}\n</section>`);
+  for (const linhas of fundo) faixas.push(`<section>\n  ${linhas.join("\n  ")}\n</section>`);
   for (const papel of ["sfx", "music"]) {
     for (const linhas of sons[papel]) faixas.push(`<section>\n  ${linhas.join("\n  ")}\n</section>`);
   }

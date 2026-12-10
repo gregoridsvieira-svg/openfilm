@@ -128,7 +128,11 @@
     "wordFx_bump": "跳动强调",
     "wordFx_mark": "高亮扫过",
     "wordFx_box": "逐字底框",
-    "wordFx_underline": "下划线跟随"
+    "wordFx_underline": "下划线跟随",
+    "wordFx_slam": "砸下",
+    "wordFx_punch": "重击",
+    "wordFx_wipe": "划入",
+    "wordFx_shake": "抖动"
   },
   "clipAttrs": {
     "blend": "混合（不透明度、混合模式）",

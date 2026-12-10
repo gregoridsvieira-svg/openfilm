@@ -20,7 +20,6 @@ import { useLanguage, useT } from '@/i18n';
 import { actions, type ActionInfo } from '@/lib/actions';
 import { toast } from '@/studio';
 import { studioHost, type HostConversationList } from '@/lib/host';
-import { COMMUNITY_ICON as Community } from './feature-kinds';
 import type { SidePage } from './DesktopNavigation';
 
 type Kind = 'all' | 'projects' | 'chats' | 'actions';
@@ -109,7 +108,6 @@ function Palette({ projectId, onClose, onOpenProject, onOpenChat, onNewChat, onN
     { key: 'new-chat', kind: 'actions', icon: <Plus size={16} strokeWidth={1.7} />, label: t('desktopNavigation.newChat'), run: () => close(onNewChat) },
     { key: 'new-project', kind: 'actions', icon: <FolderPlus size={16} strokeWidth={1.7} />, label: t('searchPalette.newProject'), run: () => close(onNewProject) },
     { key: 'page-projects', kind: 'actions', icon: <Folders size={16} strokeWidth={1.7} />, label: t('projects.sideProjects'), run: () => close(() => onPage('projects')) },
-    { key: 'page-community', kind: 'actions', icon: <Community size={16} strokeWidth={1.7} />, label: t('assetDrawer.pluginsWindow'), run: () => close(() => onPage('community')) },
     { key: 'page-library', kind: 'actions', icon: <LibraryBig size={16} strokeWidth={1.7} />, label: t('desktopNavigation.library'), run: () => close(() => onPage('library')) },
   ] satisfies Line[]).filter(line => matches(line.label));
   const titleOf = (a: ActionInfo) => a.title[language] ?? a.title[language.split('-')[0]!] ?? a.title.en ?? a.name;

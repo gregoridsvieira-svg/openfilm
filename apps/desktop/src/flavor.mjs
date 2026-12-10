@@ -2,7 +2,7 @@
  * Which OpenFilm this process is. Two apps, each with its own name, bundle id, data folder and Studio home, so the
  * one run from this repository never shares a window, a lock or a Studio with the installed one. Projects are the
  * person's, so every app but the bench shares one library: the one ~/.openfilm says (`sharedHome`; by default
- * ~/Movies/OpenFilm/Projects, or OPENFILM_LIBRARY):
+ * ~/Movies/Master Copy/Projects, or OPENFILM_LIBRARY):
  *
  *   · release — the packaged app. Its Studio is the machine's Studio (~/.openfilm), the one `openfilm open` finds.
  *   · preview — a packaged app built with `release --preview`, "OpenFilm Preview", to try a build in: its own data

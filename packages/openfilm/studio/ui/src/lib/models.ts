@@ -31,8 +31,18 @@ export const wayOf = (entry: CatalogModel, via?: string | null) => entry.ways.fi
 /** The models of a kind of media, OpenFilm's recommended first. */
 export const modelsOf = (state: ProvidersState | null, verb: string): CatalogModel[] => state?.catalog?.[verb] ?? [];
 
-/** What a kind of media is made with now. */
-export const madeWithOf = (state: ProvidersState | null, verb: string): MadeWith => state?.defaults?.[verb] ?? null;
+/**
+ * Kinds whose untouched choice is the panel. A model counts only after this person picks it, so a key already on the
+ * computer is not spent while the row still says the panel's default.
+ */
+const PANEL_DEFAULT_VERBS = new Set(['tts', 'sts', 'music', 'sfx', 'asr', 'cutout', 'image', 'image-search', 'video', 'video-search', 'web-search']);
+
+/** What a kind of media is made with now. For the panel's rows, a model counts only when this person chose it. */
+export const madeWithOf = (state: ProvidersState | null, verb: string): MadeWith => {
+  const now = state?.defaults?.[verb] ?? null;
+  if (!PANEL_DEFAULT_VERBS.has(verb)) return now;
+  return now && !('off' in now) && now.chosen && now.via ? now : null;
+};
 
 /**
  * What a place makes with: its own pick (run that way while it can, else another way of the same model: a board from

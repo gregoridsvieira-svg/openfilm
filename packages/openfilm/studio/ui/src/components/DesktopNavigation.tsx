@@ -1,5 +1,5 @@
 /**
- * The desktop sidebar: a search at its top; its pages (the projects, the Community, the library), each shown right of
+ * The desktop sidebar: a search at its top; its pages (the projects, the library), each shown right of
  * it in place of the chat and the editor (shell/top-bar); pinned conversations, then the person's projects and their
  * other conversations; the account at its foot.
  *
@@ -24,7 +24,6 @@ import { renameProjectError } from '@/lib/rename-error';
 import { useCollapsedSidebarSections, useOpenProjects } from '@/lib/sidebar-state';
 import { ConfirmDialog } from './ConfirmDialog';
 import { ContextMenu, type ContextMenuEntry } from './ContextMenu';
-import { COMMUNITY_ICON as Community } from './feature-kinds';
 import { useHostTabs } from './ProjectCard';
 import { UpdateNotice } from './UpdateNotice';
 import styles from './DesktopNavigation.module.css';
@@ -403,7 +402,6 @@ export function ProjectNavigator({ projectId, onDismiss, page, onPage, onArchive
     </button>
     <nav className={styles.places} aria-label={t('desktopNavigation.pages')}>
       {place('projects', <Folders size={16} aria-hidden />, t('projects.sideProjects'))}
-      {place('community', <Community size={16} aria-hidden />, t('assetDrawer.pluginsWindow'))}
       {place('library', <LibraryBig size={16} aria-hidden />, t('desktopNavigation.library'))}
     </nav>
     <div ref={tree} className={styles.tree}>

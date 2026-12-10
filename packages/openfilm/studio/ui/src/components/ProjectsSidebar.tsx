@@ -8,15 +8,13 @@ import React from 'react';
 import { House, MonitorDown, Shapes, User, X } from 'lucide-react';
 import { api, type StudioVersion } from '@/api';
 import { useLanguage, useT } from '@/i18n';
-import { accountState } from '@/lib/account';
 import { studioHost, useHostUpdate } from '@/lib/host';
+import { irAoPainel, usePainelSessao } from './settings/PainelConta';
 import { openPlugins } from '@/lib/plugins-window';
 import { usePlugins } from '@/lib/plugins';
 import { markOf } from '@/lib/marks';
 import { sourcesApi, type News } from '@/lib/project-sources';
-import { useOpenFilmAccount } from '@/lib/providers';
 import { showWhatsNew } from '@/lib/whats-new';
-import { Avatar } from './settings/AccountGroup';
 import { BRAND_FILL, DesktopDialog } from './DesktopDialog';
 import styles from './ProjectsSidebar.module.css';
 
@@ -59,46 +57,40 @@ export function ProjectsSidebar({ onPlace, onStart, starting, showAccount = true
       </div>
       <div className={styles.foot}>
         {studioHost ? null : <DesktopCard />}
-        <NewsCard />
+        {studioHost ? null : <NewsCard />}
         <VersionCard />
       </div>
     </nav>
   );
 }
 
-/** The OpenFilm account: signed in, its picture and name; else the local account and the way to sign in. */
+/** The panel account. Signed out, the button opens the panel's login. */
 function AccountCard() {
   const t = useT();
-  const hook = useOpenFilmAccount();
-  const { own, signingIn } = hook;
-  if (!own) return (
-    <div className={styles.account} data-projects-account={hook.accountLoadFailed ? 'error' : 'loading'}>
-      <span className={styles.accountMark}><User size={18} strokeWidth={1.7} aria-hidden /></span>
-      <span className={styles.accountText}>
-        <small role="status">{t(hook.accountLoadFailed ? 'settings.account.loadFailed' : 'settings.account.loading')}</small>
-        {hook.accountLoadFailed ? <button type="button" className={styles.signIn} onClick={hook.retryAccount}>{t('settings.account.retry')}</button> : null}
-      </span>
-    </div>
-  );
-  const state = accountState(own, signingIn);
-  const signedIn = state === 'signed-in' || state === 'env';
-  const name = own.profile?.name || own.account || 'OpenFilm';
-  if (signedIn) {
+  const { estado } = usePainelSessao();
+  const nome = estado?.conectado ? (estado.usuario || estado.email || estado.equipe || '') : '';
+  if (!estado) {
     return (
-      <a className={styles.account} href={own.keysUrl} target="_blank" rel="noreferrer" data-projects-account="signed-in">
-        <Avatar src={own.profile?.avatar} name={name} size={36} />
-        <span className={styles.accountText}><strong>{name}</strong>{own.account && own.account !== name ? <small>{own.account}</small> : null}</span>
-      </a>
+      <div className={styles.account} data-projects-account="loading">
+        <span className={styles.accountMark}><User size={18} strokeWidth={1.7} aria-hidden /></span>
+        <span className={styles.accountText}><small role="status">{t('settings.account.loading')}</small></span>
+      </div>
+    );
+  }
+  if (nome) {
+    return (
+      <button type="button" className={styles.account} data-projects-account="panel" onClick={irAoPainel}>
+        <span className={styles.accountMark}><User size={18} strokeWidth={1.7} aria-hidden /></span>
+        <span className={styles.accountText}><strong>{nome}</strong>{estado.equipe && estado.equipe !== nome ? <small>{estado.equipe}</small> : null}</span>
+      </button>
     );
   }
   return (
     <div className={styles.account} data-projects-account="local">
       <span className={styles.accountMark}><User size={18} strokeWidth={1.7} aria-hidden /></span>
       <span className={styles.accountText}>
-        <strong>{t('projects.accountLocal')}</strong>
-        {state === 'signing-in'
-          ? <small>{t('projects.accountSigningIn')}</small>
-          : <button type="button" className={styles.signIn} disabled={hook.busy === 'openfilm'} onClick={() => void hook.signIn('openfilm')}>{t('projects.accountSignIn')}</button>}
+        <strong>{t('settings.account.group')}</strong>
+        <button type="button" className={styles.signIn} onClick={irAoPainel}>{t('settings.account.panelEnter')}</button>
       </span>
     </div>
   );

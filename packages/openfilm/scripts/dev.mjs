@@ -3,7 +3,7 @@
 /**
  * `npm run dev`: Studio from this checkout, beside an installed OpenFilm. Its state and exports are in .dev/
  * (git-ignored), its projects in the same library as every OpenFilm's (the one ~/.openfilm says, by default
- * ~/Movies/OpenFilm/Projects on macOS), and it listens on port 4848 (OPENFILM_STUDIO_PORT for another). The editor is rebuilt when
+ * ~/Movies/Master Copy/Projects on macOS), and it listens on port 4848 (OPENFILM_STUDIO_PORT for another). The editor is rebuilt when
  * studio/ui changes (reload the page); Studio restarts when studio/server or src change. It opens a sample project in
  * your browser (OPENFILM_NO_BROWSER=1: it only prints the address). Ctrl+C stops it all.
  *

@@ -27,9 +27,8 @@ import { leaveProject, openProject } from '@/lib/navigate';
 import { setSidePageHost, setSidePageShown, useSidePageHost } from '@/lib/side-page';
 import { prefetchOwnProfile } from '@/lib/community-profiles';
 import { sideHistory } from '@/lib/side-history';
-import { closePlugins, openPlugins, setDesktopOffer, usePluginsWindow } from '@/lib/plugins-window';
+import { closePlugins, setDesktopOffer, usePluginsWindow } from '@/lib/plugins-window';
 import { AppMenu } from '@/components/AppMenu';
-import { NotificationsButton } from '@/components/Notifications';
 import { DesktopWorkbenchTabs } from '@/components/DesktopWorkbenchTabs';
 import { ProjectNavigator, type SidePage } from '@/components/DesktopNavigation';
 import { LibraryPage } from '@/components/LibraryPage';
@@ -48,6 +47,7 @@ import { ProjectTabs } from '@/components/ProjectTabs';
 import tabStyles from '@/components/ProjectTabs.module.css';
 import { ProjectTitle } from '@/components/ProjectTitle';
 import { SettingsModal } from '@/components/settings/SettingsModal';
+import { Tour } from '@/components/Tour';
 import { useSettings } from '@/components/settings/use-settings';
 import { topBarTools } from '@/studio/hub';
 import { SpendAsks } from '@/components/SpendAsks';
@@ -236,6 +236,7 @@ function Bar({ frame, loaded }: { frame: ReturnType<typeof useProjectFrame>; loa
       </div>
       <div className="min-w-0 flex-1" />
       <div className="pointer-events-auto flex min-w-0 items-center justify-end gap-1">
+        {studioHost ? <SuperficieToggle /> : null}
         {fullscreenButton}
         {layoutButton}
         {historyButton}
@@ -260,6 +261,20 @@ function Bar({ frame, loaded }: { frame: ReturnType<typeof useProjectFrame>; loa
     {/* the version history's window, put over the page (on the document's body) */}
     {dialogs}
   </>);
+}
+
+/** Copy or Editor. Lives in the title bar so the click is the bar's, not lost to the window drag. */
+function SuperficieToggle() {
+  const ir = () => {
+    const n = (window as unknown as { openfilmNative?: { superficie?: { painel?: () => Promise<unknown> } } }).openfilmNative;
+    void n?.superficie?.painel?.();
+  };
+  return (
+    <div data-mc-superficie role="group" aria-label="Onde trabalhar" className={tabStyles.superficie}>
+      <button type="button" onClick={ir}>Copy</button>
+      <button type="button" aria-pressed="true">Editor</button>
+    </div>
+  );
 }
 
 /** The buttons plugins put on the top bar (studio/hub `topBarTools`), drawn as the bar's own: an icon, or a few words. */
@@ -318,27 +333,22 @@ export function DesktopHeader({ frame, navigation, menu, home = false, children 
   const { open, docked, dismissPreview } = sidebar;
   const chatOpen = Boolean(frame.chat?.open);
 
-  /* The sidebar's pages, right of it in place of the chat and the editor: the projects or the Community, one at a time. */
+  /* The sidebar's pages, right of it in place of the chat and the editor. The Community is not one of them. */
   const pluginsWindow = usePluginsWindow();
-  const community = pluginsWindow.open;
   const [library, setLibrary] = React.useState(false);
   /* the project whose archived conversations are shown (its More's Archived), or none */
   const [chatsOf, setChatsOf] = React.useState<string | null>(null);
-  /* the person's own profile and their creator studio are shown in the Community's place, but are not the Community: no
-     place is lit for them */
-  const studioLine = pluginsWindow.line === 'studio' || pluginsWindow.line === 'publish';
-  /* the home's chat is shown alone only while the chat is open; closed, the home is back on the projects */
   const homeChatShown = home && Boolean(frame.homeChat) && chatOpen;
-  const page: SidePage | null = community ? (pluginsWindow.line === 'me' ? 'profile' : studioLine ? 'studio' : 'community') : frame.projectsOpen !== false ? 'projects' : library ? 'library' : chatsOf ? 'chats' : home && !homeChatShown ? 'projects' : null;
+  const page: SidePage | null = frame.projectsOpen !== false ? 'projects' : library ? 'library' : chatsOf ? 'chats' : home && !homeChatShown ? 'projects' : null;
   const { setProjectsOpen, setLoaded, setHomeChat } = frame;
   /* a page over the editor makes it inert (shell/ProjectFrame): its workbench's keys are not the page's */
   React.useEffect(() => { setSidePageShown(page !== null); return () => setSidePageShown(false); }, [page]);
-  React.useEffect(() => { if (community) { setProjectsOpen(false); setLibrary(false); setChatsOf(null); setHomeChat?.(false); } }, [community, setProjectsOpen, setHomeChat]);
+  React.useEffect(() => { if (pluginsWindow.open) closePlugins(); }, [pluginsWindow.open]);
   React.useEffect(() => { if (frame.projectsOpen !== false) { closePlugins(); setLibrary(false); setChatsOf(null); setHomeChat?.(false); } }, [frame.projectsOpen]);
   const showPage = (asked: SidePage | null) => {
     setHomeChat?.(false);
-    const next = asked ?? (home ? 'projects' : null);
-    if (next === 'community') openPlugins(); else closePlugins();
+    const next = asked === 'community' || asked === 'profile' || asked === 'studio' ? (home ? 'projects' : null) : asked ?? (home ? 'projects' : null);
+    closePlugins();
     setProjectsOpen(next === 'projects');
     setLibrary(next === 'library');
     if (next !== 'chats') setChatsOf(null);
@@ -486,7 +496,7 @@ export function DesktopHeader({ frame, navigation, menu, home = false, children 
       style={{ paddingTop: DESKTOP_TITLEBAR_HEIGHT, width: docked ? workspaceLeft : PROJECT_SIDEBAR_WIDTH }}>
       <ProjectNavigator projectId={frame.projectId} onDismiss={dismissPreview} page={page}
         onPage={next => { dismissPreview(); showPage(next); }} onArchived={id => { dismissPreview(); showArchived(id); }} onRename={renameProject} onSearch={() => setSearching(true)}
-        footer={<><AppMenu sidebar onSettings={frame.setSettingsOpen} /><NotificationsButton /></>} />
+        footer={<AppMenu sidebar onSettings={frame.setSettingsOpen} />} />
       {/* the sidebar's top drags the window, as the rest of the bar does */}
       <div aria-hidden className={tabStyles.sidebarDrag} style={{ height: DESKTOP_TITLEBAR_HEIGHT }} />
       {/* docked, its right edge is dragged to make it wider or narrower (lib/sidebar-state) */}
@@ -497,6 +507,7 @@ export function DesktopHeader({ frame, navigation, menu, home = false, children 
         holes over the corner (and over the steps at the docked sidebar's top right) come last. */}
     <div aria-hidden className={tabStyles.cornerHole} />
     {docked && <div aria-hidden className={tabStyles.stepsHole} style={stepsPlace} />}
+    <SuperficieToggle />
   </header>;
   /* where the page is drawn (lib/side-page): from the window's top, right of the docked sidebar, over the chat and the
      editor (the home's chat too: a page never has the chat beside it. River: "switched to a project, the Community or the library, the chat is surely not shown");
@@ -539,6 +550,7 @@ export function PageWindows({ frame }: { frame: ReturnType<typeof useProjectFram
     <>
       {host ? createPortal(projects, host) : projects}
       <SettingsModal open={settingsOpen !== null} section={settingsOpen ?? undefined} onClose={() => setSettingsOpen(null)} />
+      {studioHost ? <Tour /> : null}
     </>
   );
 }

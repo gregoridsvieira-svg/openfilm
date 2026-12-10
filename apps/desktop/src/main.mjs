@@ -24,6 +24,7 @@ import { startWindowStudio } from './studio.mjs';
 import { studioSecrets } from './studio-secrets.mjs';
 import { CHAT_MIN, STUDIO_MIN, WINDOW_MIN, placeOnDisplays, readWindowState, writeWindowState } from './window-state.mjs';
 import { createPagePresentation, keepPainted, paintPage, preparePage, revealPage, syncPagePointer } from './page-presentation.mjs';
+import { chavePrecisa, createPainel, esquecerChave, guardarChave, pedirEdicao } from './superficie.mjs';
 import { closeTabOrWindow, keepWindowOnClose, quitAfterStudio } from './window-lifecycle.mjs';
 import { appLanguage } from './i18n/language.mjs';
 import { PAGE_FAILURE_WORDS } from './i18n/page-failure.mjs';
@@ -204,11 +205,19 @@ function focusWindow() {
   win.focus();
 }
 
-/** Each page fills the window (only the one in front shows). */
+/** The copy panel, shown in place of the editor when the switch says so. */
+/** @type {ReturnType<typeof createPainel> | null} */
+let painel = null;
+/** The Master Copy session inside this window. Neither surface is shown until the panel says who is signed in. */
+let contaLiberada = false;
+
+/** Each page fills the window (only the one in front shows). The copy panel, when it is the one in front, stays above them. */
 function layout() {
   if (!win) return;
   const { width, height } = win.getContentBounds();
   for (const v of views.values()) v.setBounds({ x: 0, y: 0, width, height });
+  if (painel?.mode() === 'painel') painel.show('painel');
+  else painel?.bounds();
 }
 
 function saveState() {
@@ -237,6 +246,55 @@ function guard(contents, allowed) {
 
 /** IPC only from a tab's page, its own main frame. */
 const fromPage = (event) => tabOf(event.sender) != null && event.senderFrame === event.sender.mainFrame;
+/** IPC from the copy panel loaded in this window. */
+const fromPainel = (event) => painel?.contents() === event.sender && event.senderFrame === event.sender.mainFrame;
+
+/** Copy or Editor. Editor raises the page that was already in front. Without a Master Copy login, the panel stays in front. */
+function aplicarSuperficie(qual, caminho) {
+  const mode = qual === 'painel' || !contaLiberada ? 'painel' : 'editor';
+  if (mode === 'editor') {
+    painel?.show('editor');
+    const v = activeView();
+    if (v && win) {
+      revealPage(win.contentView, v, views.values());
+      placeBrowser(true);
+    }
+    return mode;
+  }
+  for (const v of views.values()) v.setVisible(false);
+  browser?.place(null, null);
+  painel?.show('painel');
+  if (typeof caminho === 'string') painel?.abrir(caminho);
+  return mode;
+}
+
+ipcMain.handle('desktop:superficie', (event, body) => {
+  if (!fromPage(event) && !fromPainel(event)) return null;
+  return aplicarSuperficie(body?.qual === 'painel' ? 'painel' : 'editor', body?.caminho);
+});
+ipcMain.handle('desktop:painel-precisa', (event, quem) => (fromPainel(event) ? chavePrecisa(quem) : false));
+ipcMain.handle('desktop:painel-chave', (event, dados) => (fromPainel(event) ? guardarChave(dados) : false));
+ipcMain.handle('desktop:painel-entrou', (event) => {
+  if (!fromPainel(event)) return false;
+  contaLiberada = true;
+  return true;
+});
+ipcMain.handle('desktop:painel-saiu', (event) => {
+  if (!fromPainel(event)) return false;
+  contaLiberada = false;
+  esquecerChave();
+  aplicarSuperficie('painel');
+  return true;
+});
+ipcMain.handle('desktop:editar', async (event, dados) => {
+  if (!fromPainel(event)) return { ok: false };
+  if (!contaLiberada) throw new Error('Entre no Master Copy para editar.');
+  const id = Number(dados?.criativo_id);
+  if (!id) { aplicarSuperficie('editor'); return { ok: true }; }
+  await pedirEdicao(id);
+  aplicarSuperficie('editor');
+  return { ok: true };
+});
 
 /** A page for a tab: Studio's editor at its project (or its launcher), on Studio's origin. */
 function makeView(tabId) {
@@ -337,6 +395,8 @@ function presentation() {
       for (const page of views.values()) if (page !== v && !page.webContents.isDestroyed()) page.webContents.send('desktop:tabs:covered');
       /* the page raised lies over everything: its project's browser goes back above it, the others' out of sight */
       placeBrowser(true);
+      /* a tab changing, or the editor finishing its first paint, must not uncover the cut before the login */
+      if (!contaLiberada || painel?.mode() === 'painel') painel?.show('painel');
     },
     discard: destroyView,
     onError: reportPageFailure,
@@ -890,6 +950,9 @@ async function start() {
   if (state.maximized) win.maximize();
   launch.dismiss();
 
+  painel = createPainel({ WebContentsView, openExternal: (url) => { void shell.openExternal(url); }, preload: here('./preload-painel.cjs'), log });
+  painel.attach(win);
+
   win.on('resize', layout);
   /* the taskbar button a turn's notification set flashing (noticeTurn) stops once the window is in front */
   if (windows) win.on('focus', () => win?.flashFrame(false));
@@ -1390,6 +1453,7 @@ async function start() {
     return { ok: true };
   });
   agentHandle('desktop:agents:own-model', ({ config }) => roster.saveOwnModel(config));
+  agentHandle('desktop:agents:own-models', ({ config }) => roster.listOwnModels(config));
   agentHandle('desktop:agents:own-model-remove', ({ id }) => { roster.removeOwnModel(String(id)); return { ok: true }; });
   ipcMain.handle('desktop:reveal', (event, path) => { if (fromPage(event) && typeof path === 'string' && path) shell.showItemInFolder(path); });
   ipcMain.handle('desktop:pick-folder', (event, options) => (fromPage(event) ? pickFolder(options) : null));

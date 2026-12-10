@@ -248,11 +248,11 @@ async function checkNavigation(page, chat, output) {
   await library.getByRole('heading', { name: 'Projects', exact: true }).waitFor();
   assert.equal(await page.getByRole('dialog').count(), 0, 'the projects are a page, not a window');
   await openSidebar(page);
-  await navigator.locator('[data-navigation-page="community"]').click();
-  await page.locator('[data-side-page-host="community"]').waitFor();
+  await navigator.locator('[data-navigation-page="library"]').click();
+  await page.locator('[data-side-page-host="library"]').waitFor();
   await library.waitFor({ state: 'detached' });
   await openSidebar(page);
-  await navigator.locator('[data-navigation-page="community"][aria-current="page"]').click();
+  await navigator.locator('[data-navigation-page="library"][aria-current="page"]').click();
   await page.locator('[data-side-page-host]').waitFor({ state: 'detached' });
 
   // A new native project opens in its own window view. Closing it restores the original conversation.

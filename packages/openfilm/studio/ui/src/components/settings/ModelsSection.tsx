@@ -5,10 +5,8 @@
  * First the services as chips (ServicesBar): OpenFilm's account (credits), the connected ones, the recommended ones,
  * this computer's models (LocalModels), and the rest behind "N more". A chip opens its card (a key pasted, changed or
  * taken away; an account signed in to).
- * Then the defaults, one line per kind (Default models): the model tag every place that makes media shows
- * (components/models/ModelMenu), here setting what the kind is made with (Settings, or a place's "Set as default").
- * A model that cannot run now opens the card of what it needs (a key, or the OpenFilm account), here or asked for from
- * elsewhere (lib/service-connect).
+ * Then the defaults, one line per kind (Default models). Each opens on "Padrão do Painel": the company key, kept on
+ * the panel. Picking a model of their own, or connecting a key from the same menu, uses only that key.
  *
  * Media, and web search (for an agent that has none of its own), in one list. Writing and looking at pictures are
  * the agent's own work, with its own model; translating too, by the agent, model and thinking chosen in its own row
@@ -23,11 +21,10 @@ import { agentMark } from '@/lib/provider-marks';
 import { openSettings } from '@/studio';
 import { useLanguage, useT } from '@/i18n';
 import { TRANSLATE_LANGUAGES, languageName, systemTranslateLanguage, useTranslateTo } from '@/lib/translate-to';
-import { SERVICE_VERBS, groupLead, offered, useProviders, type OwnProvider, type ProviderVerb, type ProvidersHook } from '@/lib/providers';
+import { SERVICE_VERBS, groupLead, offered, providerOrder, useProviders, type OwnProvider, type ProviderVerb, type ProvidersHook, type ProvidersState } from '@/lib/providers';
 import { keyOf, madeWithOf } from '@/lib/models';
 import { useConnectAsk } from '@/lib/service-connect';
 import { Popover } from '@/components/Popover';
-import { ModelTag } from '@/components/models/ModelMenu';
 import { ProviderMark } from './ProviderMark';
 import { KIND_ICON, ProviderDialog, ServicesBar } from './ProvidersSection';
 import { SettingsGroup, SettingsItem, SettingsPage } from './ui';
@@ -59,16 +56,15 @@ export function ModelsSection() {
   /* a model menu elsewhere asked for a service to be connected (a part of one, as Doubao Speech is Volcengine's: its card) */
   useConnectAsk((id) => setCard(groupLead(id)));
   const shown = card === 'local' ? null : state?.providers.find((p) => p.id === card) ?? null;
-  /* a service not connected chosen in a menu: its card, to connect it (a part of one: the whole's card) */
-  const connect = (provider: string) => setCard(groupLead(provider));
 
   return (
-    <SettingsPage note={t('settings.models.desc')}>
+    <SettingsPage note={`${t('settings.models.desc')} ${t('settings.models.panelRule')}`}>
       {state ? (
         <>
           <ServicesBar hook={hook} onOpen={setCard} local={<LocalModelsChip hook={local} onOpen={() => setCard('local')} />} />
-          <SettingsGroup title={t('settings.models.defaults')} footnote={t('settings.models.defaultsNote')}>
-            {SERVICE_VERBS.filter((verb) => offered(state, verb)).map((verb) => <DefaultRow key={verb} verb={verb} hook={hook} onConnect={connect} />)}
+          <SettingsGroup title={t('settings.models.defaults')} footnote={t('settings.models.ownKeyNote')}>
+            <p className="py-3 text-[13.5px] leading-relaxed text-[var(--text)]">{t('settings.models.panelNotice')}</p>
+            {SERVICE_VERBS.filter((verb) => offered(state, verb)).map((verb) => <PanelDefault key={verb} verb={verb} hook={hook} onConnect={(id) => setCard(groupLead(id))} />)}
             <LibraryRow hook={hook} />
             <TranslateRow hook={hook} />
             <TranslateToRow />
@@ -82,28 +78,47 @@ export function ModelsSection() {
   );
 }
 
-/** One kind of media and what it is made with: the model tag, which sets the kind's default here. */
-function DefaultRow({ verb, hook, onConnect }: { verb: ProviderVerb; hook: ProvidersHook; onConnect: (provider: string) => void }) {
+/** One kind of media. "Padrão do Painel" is selected until this person picks a model that runs on their own key. */
+function PanelDefault({ verb, hook, onConnect }: { verb: ProviderVerb; hook: ProvidersHook; onConnect: (id: string) => void }) {
   const t = useT();
   const state = hook.state!;
-  const label = t(`settings.providers.verbs.${verb}`);
   const Icon = KIND_ICON[verb];
-  const now = madeWithOf(state, verb);
-  /* music and sound effects can be made by nothing (paid generation off) */
-  const audio = verb === 'music' || verb === 'sfx';
+  const order = providerOrder(state.providers.filter((p) => p.verbs.includes(verb)));
+  const choicesOf = (p: OwnProvider): Choice[] => {
+    const models = p.models[verb] ?? [];
+    const listed = models.length ? models : [{ id: '', name: p.name }];
+    return listed.map((m) => ({ value: keyOf(p.id, m.id), provider: p.id, name: m.name, model: m.id }));
+  };
   return (
     <SettingsItem
       mark={Icon ? <Icon size={17} strokeWidth={1.75} /> : undefined}
-      title={label}
+      title={t(`settings.providers.verbs.${verb}`)}
       description={t(`settings.models.about.${verb}`)}
       control={(
-        <ModelTag verb={verb} state={state} pick={null} label={label} disabled={hook.busy === verb}
-          onPick={(pick) => { if (pick) void hook.chooseModel(verb, keyOf(pick.via, pick.model), pick.via); }}
+        <ModelPicker
+          label={t(`settings.providers.verbs.${verb}`)}
+          lead={t('settings.models.panelDefault')}
+          connected={order.connected}
+          waiting={[...order.recommended, ...order.more]}
+          choicesOf={choicesOf}
+          current={ownChoice(state, verb)}
+          busy={hook.busy === verb}
+          onPick={(choice) => { if (choice) void hook.chooseModel(verb, choice.value, choice.provider); else void hook.choose(verb, ''); }}
           onConnect={onConnect}
-          none={audio ? { label: t('settings.models.none'), on: Boolean(now && 'off' in now), pick: () => void hook.choose(verb, '') } : undefined} />
+        />
       )}
     />
   );
+}
+
+/** The model this person picked for a kind. Null: the row stays on the panel's default. */
+function ownChoice(state: ProvidersState, verb: ProviderVerb): Choice | null {
+  const now = madeWithOf(state, verb);
+  if (!now || 'off' in now || !now.via) return null;
+  const named = state.catalog?.[verb]?.find((e) => e.key === now.key)?.name
+    ?? state.providers.find((p) => p.id === now.via)?.models[verb]?.find((m) => m.id === now.model)?.name
+    ?? (now.model || state.providers.find((p) => p.id === now.via)?.name || now.via);
+  return { value: keyOf(now.via, now.model), provider: now.via, name: named, model: now.model };
 }
 
 /**
@@ -307,7 +322,7 @@ function LibraryRow({ hook }: { hook: ProvidersHook }) {
  * The connected ones first, to choose from (and None); then the others, their models shown as what connecting brings,
  * each opening its card to connect it.
  */
-function ModelPicker({ label, connected, waiting, choicesOf, current, busy, empty, onPick, onConnect }: {
+function ModelPicker({ label, connected, waiting, choicesOf, current, busy, empty, lead, onPick, onConnect }: {
   label: string;
   connected: OwnProvider[];
   waiting: OwnProvider[];
@@ -316,6 +331,8 @@ function ModelPicker({ label, connected, waiting, choicesOf, current, busy, empt
   busy: boolean;
   /** what the button says when nothing is chosen (else "Choose a model") */
   empty?: string;
+  /** a real selection that means "no model of theirs": shown selected while `current` is null, first in the menu */
+  lead?: string;
   onPick: (choice: Choice | null) => void;
   onConnect: (provider: string) => void;
 }) {
@@ -342,11 +359,11 @@ function ModelPicker({ label, connected, waiting, choicesOf, current, busy, empt
 
   /* a model's line, its name in line with its maker's (the icon's box and the gap before it) */
   const indent = 'pl-[calc(var(--menu-row-px)+var(--menu-icon-box)+var(--menu-gap))]';
-  const option = (choice: Choice | null, text: string) => {
+  const option = (choice: Choice | null, text: string, quiet = !choice) => {
     const selected = (choice?.value ?? '') === (current?.value ?? '');
     return (
-      <button key={choice?.value ?? ''} type="button" role="option" aria-selected={selected} onClick={() => pick(choice)}
-        className={`of-menu-item ${indent} ${choice ? '' : 'text-[var(--menu-muted)]'}`}>
+      <button key={choice?.value ?? text} type="button" role="option" aria-selected={selected} onClick={() => pick(choice)}
+        className={`of-menu-item ${indent} ${quiet ? 'text-[var(--menu-muted)]' : ''}`}>
         <span className="min-w-0 flex-1 truncate">{text}</span>
         {selected ? <Check aria-hidden /> : null}
       </button>
@@ -371,8 +388,8 @@ function ModelPicker({ label, connected, waiting, choicesOf, current, busy, empt
     <button type="button" aria-label={label} aria-haspopup="listbox" aria-expanded={open} disabled={busy}
       className={`flex h-10 w-[300px] items-center gap-2.5 rounded-[9px] border px-3 text-left text-[14.5px] text-[var(--text)] transition disabled:opacity-60 ${open ? 'border-[var(--text-muted)]' : 'border-[var(--border)] hover:border-[var(--border-strong)]'}`}>
       {current ? <ProviderMark id={current.provider} size={15} /> : null}
-      <span className={`min-w-0 flex-1 truncate ${current ? '' : 'text-[var(--text-muted)]'}`}>
-        {current ? current.name : empty ?? t('settings.models.choose')}
+      <span className={`min-w-0 flex-1 truncate ${current || lead ? '' : 'text-[var(--text-muted)]'}`}>
+        {current ? current.name : lead ?? empty ?? t('settings.models.choose')}
       </span>
       <ChevronDown size={15} className="shrink-0 text-[var(--text-muted)]" />
     </button>
@@ -384,13 +401,14 @@ function ModelPicker({ label, connected, waiting, choicesOf, current, busy, empt
         {/* the popup menu (globals.css .of-menu) */}
         <div ref={list} role="listbox" aria-label={label} onKeyDown={onKeyDown}
           className="of-menu max-h-[min(480px,var(--popover-max-h))] w-[340px] overflow-y-auto">
+          {lead ? option(null, lead, false) : null}
           {connected.map((p) => (
             <div key={p.id} role="group" aria-label={p.name} className="pb-1">
               {heading(p, false)}
               {choicesOf(p).map((c) => option(c, c.name))}
             </div>
           ))}
-          {connected.length ? option(null, t('settings.models.none')) : null}
+          {connected.length && !lead ? option(null, t('settings.models.none')) : null}
           {waiting.length ? (
             <div>
               {connected.length ? <div aria-hidden className="of-menu-sep" /> : null}

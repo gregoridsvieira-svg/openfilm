@@ -19,7 +19,7 @@
  */
 import * as React from 'react';
 import {
-  ArrowUpDown, ChevronRight, Shapes, FileQuestion, Hash, Blocks, Link2, ListFilter, Package, Plus, Sparkles, Star, Trash2, Upload, X, LayoutGrid, Clock, Plug, BookOpenText, ChevronDown, GripVertical, List, PanelRight, Folders, FolderPlus, FolderSymlink, FolderOpen,
+  ArrowUpDown, ChevronRight, Shapes, FileQuestion, Hash, Blocks, Link2, ListFilter, Package, Plus, Sparkles, Star, Trash2, Upload, X, LayoutGrid, Clock, Plug, BookOpenText, ChevronDown, GripVertical, List, PanelRight, Folders, FolderPlus, FolderSymlink, FolderOpen, HardDrive,
 } from 'lucide-react';
 import { useLanguage, useT } from '@/i18n';
 import { studioHost } from '@/lib/host';
@@ -37,6 +37,7 @@ import type { MediaListing, MediaResult, MediaSources, WorkspaceResource } from 
 import { ContextMenu, type ContextMenuEntry } from './ContextMenu';
 import { Tooltip } from './Tooltip';
 import { AssetViewer, FileStage, ItemStage, viewedKey, viewedName, type Viewed } from './viewer/AssetViewer';
+import { DrivePainel } from './library/DrivePainel';
 import { MEDIA_SORTS, MediaPool, type ImportProgress, type MediaPoolCommands, type MediaSort } from './MediaPool';
 import { assetPackItems, AutoOpen, LibraryInspector, ProjectFileDetails, takeIntoProject } from './library/LibraryInspector';
 import { byOpenFilm, makerName, nameOf, toggleFavorite, useLibraryFavorites, useLibraryIndex } from '@/lib/library';
@@ -154,7 +155,8 @@ export function LibraryPage({ projectId }: { projectId: string | null }) {
   const kindSpot = spot.startsWith('cat:') ? { cat: spot.slice(4).split(':')[0] || 'media' } : null;
   /* 插件和技能 (tools, or one sort of them: tools:editors, tools:connectors, tools:skills) and the saved packs, drawn as
      the Community's pane draws them */
-  const paneSpot = spot === 'tools' || spot.startsWith('tools:') ? 'tools' as const : null;
+  const driveSpot = spot === 'tools:drive';
+  const paneSpot = !driveSpot && (spot === 'tools' || spot.startsWith('tools:')) ? 'tools' as const : null;
   const toolSort = spot.startsWith('tools:') ? spot.slice('tools:'.length) : null;
   const view = spot;
   const [opened, setOpened] = React.useState<string | null>(null);
@@ -352,12 +354,14 @@ export function LibraryPage({ projectId }: { projectId: string | null }) {
   /* the place's name, said in the bar's way and as the head's title */
   const placeName = projectsSpot ? t('desktopNavigation.libProjects') : projectSpot ? projects?.find((p) => p.id === projectSpot)?.name ?? '' : kindSpot ? t(`assetDrawer.cat_${kindSpot.cat}`)
     : spot === 'packs' ? t('desktopNavigation.libAllPacks')
+    : driveSpot ? 'Google Drive'
     : paneSpot === 'tools' ? t(TOOL_SORT_TITLES[toolSort ?? ''] ?? 'desktopNavigation.libTools')
     : folder ? folder.name : kindPlace ? t(`media.filter_${kindPlace}`) : collection ? collection.name : tag ? `#${tag}`
     : spot === 'film' ? t('desktopNavigation.libInFilm') : spot === 'recent' ? t('desktopNavigation.libRecent') : spot === 'starred' ? t('desktopNavigation.libStarred') : spot === 'unused' ? t('desktopNavigation.libUnused')
     : spot === 'duplicates' ? t('desktopNavigation.libDuplicates') : t('desktopNavigation.libAllFiles');
   const note = projectsSpot ? t('desktopNavigation.libProjectsNote') : projectSpot ? t('desktopNavigation.libProjectNote') : kindSpot ? (kindSpot.cat === 'voice' ? t('desktopNavigation.libVoiceNote') : kindSpot.cat === 'media' ? t('desktopNavigation.libMediaNote') : t('desktopNavigation.libKindNote').replace(/\{kind\}/g, t(`assetDrawer.cat_${kindSpot.cat}`)))
     : spot === 'packs' ? t('desktopNavigation.libPacksNote')
+    : driveSpot ? 'A conexão do painel. O arquivo continua no Drive e só entra no filme quando é usado.'
     : paneSpot ? t('desktopNavigation.libToolsNote')
     : folder ? (folder.link ? t('desktopNavigation.libLinkedNote').replace('{where}', folder.link.to) : undefined)
     : collection ? t(collection.rule ? 'desktopNavigation.libSmartNote' : 'desktopNavigation.libCollectionNote')
@@ -433,7 +437,7 @@ export function LibraryPage({ projectId }: { projectId: string | null }) {
                 </button>
                 {makes ? <button type="button" className="side-page-primary" data-library-new-pack="" onClick={() => newPack.current?.()}><Plus size={15} strokeWidth={2} aria-hidden />{t('assetDrawer.newPack')}</button> : null}
               </>;
-            })() : paneSpot ? <>
+            })() : driveSpot ? null : paneSpot ? <>
               {/* one's own, as Obsidian takes a plugin folder: a folder or a GitHub address, its kind read from what it is
                   (a skill, a plugin, a connector's plugin; the desktop app's dialog, apps/desktop/chat AddSkill) */}
               {studioHost?.skills?.add ? (
@@ -524,6 +528,8 @@ export function LibraryPage({ projectId }: { projectId: string | null }) {
                 </aside>
               </> : null}
             </div>
+          ) : driveSpot ? (
+            <DrivePainel projectId={projectId} />
           ) : paneSpot ? (
             /* the person's plugins and skills: managed as the Community's pane does, in the Library's margins */
             <>
@@ -889,6 +895,7 @@ function LibraryNav({ spot, onChoose, mediaOn, shelf, width }: {
         <div className="library-nav-group">
           {item('tools:editors', <Blocks {...mark} />, t('desktopNavigation.libEditors'), { extra: <UpdatesBadge n={updates.editors} label={t('assetDrawer.updates')} /> })}
           {item('tools:connectors', <Plug {...mark} />, t('desktopNavigation.libConnectors'))}
+          {item('tools:drive', <HardDrive {...mark} />, 'Google Drive')}
           {item('tools:skills', <BookOpenText {...mark} />, t('desktopNavigation.libSkills'), { extra: <UpdatesBadge n={updates.skills} label={t('assetDrawer.updates')} /> })}
         </div>
       ))}
