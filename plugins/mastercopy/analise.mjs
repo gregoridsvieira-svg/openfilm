@@ -7,6 +7,7 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { imagemDoSom, linhasDoSom, ouvirArquivo, palavrasDoVtt } from './ouvir.mjs';
 
 /** @typedef {{ project: string | null, cwd: string, say?: (line: string) => void }} Contexto */
 
@@ -169,6 +170,23 @@ export async function analisar(input, c) {
     tomadas: tomadas.map((tm, i) => ({ n: i + 1, de: tm.de, ate: tm.ate, fala: falaDe(tm) || null, tipo: null, modo: null, mostra: null, texto_tela: null, efeito: null, som: null, transicao: null })),
     estilo: { legenda: null, textos: null, cores: null, fonte: null, zoom: null, ritmo: null, trilha: null, gancho: null },
   };
+  // o som: efeitos, trilha e loudness, ligados aos cortes e às palavras
+  let som = null;
+  let somImg = null;
+  if (info.audio) {
+    c.say?.('Ouvindo o som…');
+    try {
+      som = ouvirArquivo(destino, { palavras: fs.existsSync(vtt) ? palavrasDoVtt(fs.readFileSync(vtt, 'utf8')) : [], cortes: tomadas.slice(1).map((t) => t.de) });
+      fs.writeFileSync(path.join(dir, 'som.json'), JSON.stringify(som, null, 1));
+      somImg = imagemDoSom(destino, path.join(dir, 'som.png'), som.duracao, tomadas.slice(1).map((t) => t.de), som.sons.map((s) => s.t));
+      partitura.som = { loudness: som.loudness, metricas: som.metricas, trilha: som.trilha };
+      for (const tm of partitura.tomadas) {
+        const daqui = som.sons.filter((s) => s.t >= tm.de - 0.25 && s.t < tm.ate - 0.25);
+        tm.som = daqui.length ? daqui.map((s) => s.tipo).join(' + ') : null;
+        tm.sons_medidos = daqui.map((s) => ({ t: s.t, tipo: s.tipo, palavra: s.palavra?.texto ?? null }));
+      }
+    } catch (e) { som = null; c.say?.(`O som não foi lido: ${e instanceof Error ? e.message : e}`); }
+  }
   fs.writeFileSync(path.join(dir, 'partitura.json'), JSON.stringify(partitura, null, 1));
 
   const indice = quadros.map((q, i) => `${i + 1}=t${q.tomada}@${q.t.toFixed(1)}s`).join(' · ');
@@ -178,6 +196,7 @@ export async function analisar(input, c) {
     `Ritmo: ${metricas.tomadas} tomadas · ${metricas.cortes_por_10s} cortes a cada 10 s · tomada média ${metricas.tomada_media} s (a mais longa ${metricas.tomada_mais_longa} s) · ${metricas.pausas} pausas na fala${metricas.pausas ? ` (média ${metricas.pausa_media} s)` : ''}`,
     '', '## Tomadas',
     ...tomadas.map((tm, i) => `${String(i + 1).padStart(2, ' ')}. ${mmss(tm.de)}–${mmss(tm.ate)} (${(tm.ate - tm.de).toFixed(1)} s)${falaDe(tm) ? ` "${falaDe(tm).slice(0, 120)}"` : ''}`),
+    ...(som ? ['', '## Som', ...linhasDoSom(som), ...(somImg ? [`Onda e espectro (cortes em vermelho, efeitos em amarelo): ${path.relative(pasta, somImg).split(path.sep).join('/')}`] : [])] : []),
     '', '## Folhas de quadros (6 por linha, em ordem; abra para ver)',
     ...geradas.map((g) => `- ${path.relative(pasta, g).split(path.sep).join('/')}`),
     `Quadro → tomada@tempo: ${indice}`,
@@ -186,5 +205,5 @@ export async function analisar(input, c) {
     `Partitura para preencher: ${path.relative(pasta, path.join(dir, 'partitura.json')).split(path.sep).join('/')} (tipo, modo, mostra, texto_tela, efeito, som, transicao de cada tomada, e o estilo). Siga a skill mastercopy-dissecar.`,
   ];
   fs.writeFileSync(path.join(dir, 'analise.md'), L.join('\n'));
-  return { ok: true, lines: L, data: { src: rel, info, metricas, tomadas, folhas: geradas.map((g) => path.relative(pasta, g).split(path.sep).join('/')), partitura: path.relative(pasta, path.join(dir, 'partitura.json')).split(path.sep).join('/') } };
+  return { ok: true, lines: L, data: { src: rel, info, metricas, tomadas, som, folhas: geradas.map((g) => path.relative(pasta, g).split(path.sep).join('/')), partitura: path.relative(pasta, path.join(dir, 'partitura.json')).split(path.sep).join('/') } };
 }

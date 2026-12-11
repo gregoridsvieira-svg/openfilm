@@ -402,6 +402,31 @@
             "composicao"
           ],
           "run": "motion.mjs#remotion"
+        },
+        "ouvir": {
+          "title": {
+            "en": "Master Copy: listen to a video",
+            "pt": "Master Copy: ouvir um vídeo"
+          },
+          "description": "What the sound does in a video or audio: the sound effects (attacks that are not the start of a word, each with its likely kind by timbre: impact, click, pop, whoosh, riser, ding), each tied to the nearest cut and word; the music bed (whether there is one, its level under the voice, where it rises, drops or stops, its tempo); the loudness; and a picture of the waveform and spectrum with cuts and effects marked. analisar already does this for videos with sound; call ouvir again after get asr, so the effects tie to the words. Reads energy and timbre without separating the voice: check the effects that will guide the edit by listening.",
+          "effects": "write",
+          "input": {
+            "type": "object",
+            "properties": {
+              "arquivo": {
+                "type": "string",
+                "description": "the file's path, in the project or as the chat gave it"
+              }
+            },
+            "required": [
+              "arquivo"
+            ],
+            "additionalProperties": false
+          },
+          "args": [
+            "arquivo"
+          ],
+          "run": "ouvir.mjs#ouvir"
         }
       }
     }

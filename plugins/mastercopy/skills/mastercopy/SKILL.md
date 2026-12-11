@@ -16,6 +16,7 @@ Leia a skill **film** antes (o formato do film.html). Ela vale aqui inteira.
 - `mastercopy midias [busca] --fala N`: o acervo fichado (cada mídia diz o que mostra e para que serve).
 - `mastercopy sons [busca] --categoria sfx|trilha`: efeitos e trilhas do time.
 - `mastercopy trazer` com `itens` (`["fala:N", "drive:123", {"tipo":"drive","id":45,"nome":"..."}]`): põe os arquivos em `assets/` e diz `src`, duração e tamanho de cada um. Traga só o que vai usar.
+- `mastercopy ouvir <arquivo>`: os efeitos sonoros, a trilha e a loudness de um vídeo ou áudio, ligados aos cortes e às palavras.
 - `mastercopy analisar` (vídeo ou mídia mandada no chat) e `mastercopy kit` (os modelos de motion): skills **mastercopy-dissecar** e **mastercopy-motion**. Leia a skill antes de usar.
 - Da biblioteca do editor: `get asr --src assets/fala-N.mp4` (as palavras da fala, com tempo), `get sfx-search` e `get music-search` quando o time não tem o som.
 
@@ -81,9 +82,22 @@ Vídeo de b-roll: `#t=in,out` com 2 a 4 s (mínimo 0,8, teto 6). Imagem: `#t=0,d
 
 **5. Textos na tela e viradas.** Texto: `<iframe src="mc-texto.html#t=0,2.2" at="3.4" style="left: 60px; top: 1180px; width: 960px; height: 300px; animation: mc-pop .3s ease-out both" overrides='[{"at":".t","text":"8 SEGUNDOS"}]'></iframe>` (cor: `"style":{"color":"#ffd400"}` na mesma entrada). Só o que é dito, até 2 linhas de 3–4 palavras, sem cobrir a legenda nem o rosto. Virada (onde a copy muda): flash `<iframe src="mc-flash.html#t=0,0.25" at="…" style="animation: mc-flash .25s ease-out both"></iframe>`, escurecer (mesma página, `overrides='[{"at":":root","style":{"--cor":"#000000"}}]'`, `mc-escurecer .6s`), chicote (b-roll em `deslize`), tremida (`mc-tremer .3s` no trecho da fala). Grave.
 
-**6. Sons.** Efeito só onde a coisa acontece (entrada de b-roll, virada, número, revelação), nunca em frase delicada: `<audio src="assets/…" at="4.180" volume="0.55"></audio>` na faixa de efeitos. Traga do time (`sons`, `trazer`); sem som certo no time, `get sfx-search`. Grave.
+**6. Sons (por intenção).** Cada efeito tem um motivo na tela ou na fala; sem motivo, sem som. Se há referência dissecada (`.mastercopy/analises/*/partitura.json`, campo `som` e `sons_medidos` de cada tomada) ou padrão do nicho, siga a dose e o jeito dela: quantos a cada 10 s, que tipo em que momento, quanto antes do corte. Sem referência, o ponto de partida:
 
-**7. Trilha.** O clima que o contexto pedir (tensa, emocional, animada, discreta, ou nenhuma). Por baixo da voz o filme inteiro: `<audio src="assets/trilha-….mp3#t=0,DUR" volume="0.14" overrides='[{"fade":[0.8,1.5],"volume":[[…]]}]'></audio>`, com `volume` em pontos para subir na virada e baixar no CTA, sempre abaixo da fala. Grave.
+| momento | som | onde cai |
+|---|---|---|
+| entrada de b-roll em deslize/chicote, virada de assunto | whoosh | começa 0,10–0,20 s **antes** do corte, o meio do whoosh no corte |
+| zoom/soco, número, revelação | impacto (ou pop leve) | no começo da sílaba forte da palavra (tempo do `.vtt`), 0–0,03 s antes |
+| texto ou ícone que aparece, item de lista | pop / clique | no quadro em que o elemento entra |
+| antes de uma revelação grande | riser | termina exatamente no corte/na palavra da revelação (o `at` é o fim menos a duração) |
+| acerto, check, prova, preço | ding | junto do elemento |
+
+- Uns 2 a 5 por 10 s; nunca dois iguais colados; nada em frase delicada (dor, perda, luto) nem por cima de palavra-chave dita baixo.
+- Volume: efeitos 0,3–0,6, sempre abaixo da fala (impacto pode chegar a 0,7 no gancho). O whoosh entra com `overrides='[{"fade":[0.05,0.1]}]'`.
+- Arquivo: do time (`mastercopy sons`, `trazer`) pelo tipo; sem ele, `get sfx-search --prompt "whoosh curto"` (ou "impacto grave", "pop", "riser", "ding").
+- `<audio src="assets/sfx-….mp3" at="4.180" volume="0.5"></audio>` na faixa de efeitos. Grave.
+
+**7. Trilha (pela curva da copy).** O clima que o contexto ou a referência pedir (tensa, emocional, animada, discreta, ou nenhuma). Por baixo da voz o filme inteiro, no nível da referência (o `trilha.nivel_rel_fala_db` dela; sem referência, uns 18–22 dB abaixo da fala, `volume` perto de 0,12–0,16): `<audio src="assets/trilha-….mp3#t=0,DUR" volume="0.14" overrides='[{"fade":[0.8,1.5],"volume":[[…]]}]'></audio>`. Os pontos de `volume` (segundos do arquivo) fazem a curva: sobe 20–40 % na virada e na revelação, baixa na prova e no CTA, e **abaixa 0,1 s antes de cada impacto e riser** e volta 0,3 s depois, para o efeito respirar. Onde a referência para a música (`trilha.mudancas`: "para"), pare também. Grave.
 
 **8. Conferir.** `look` no filme inteiro, depois `look` nos trechos densos (gancho, viradas). Confira: rosto nunca cortado no meio do quadro, texto longe da legenda, nada piscando, b-roll condizente com a palavra. `look --loudness=-14` e ajuste os volumes. Diga o que fez em 3 a 5 linhas, com links para os trechos, e o que a pessoa pode pedir para mudar.
 

@@ -19,6 +19,14 @@ Para a fala: `get asr --src <o src que ele devolveu>`, depois `mastercopy analis
 
 Abra **cada folha de quadros** (são imagens: leia o arquivo para vê-las). Se uma tomada importar mais (o gancho, uma transição que você não entendeu), olhe de perto: `look referencias/<arquivo>.mp4 0.5 1.2 2.4` mostra esses instantes do vídeo. Os 3 primeiros segundos sempre de perto.
 
+## 2b. Ouvir
+
+Vídeo com som: o `analisar` já ouviu e escreveu a seção **Som** (efeitos com tipo, momento, corte e palavra mais perto; trilha com nível, mudanças e andamento; loudness) e a imagem `som.png` (onda e espectro, cortes em vermelho, efeitos em amarelo). Depois do `get asr`, rode `mastercopy ouvir <arquivo>`: os efeitos se ligam às palavras e a fala sai da lista. Áudio solto (uma trilha, um efeito que a pessoa mandou): `mastercopy ouvir` direto.
+
+A leitura é por energia e timbre, sem separar a voz: confira os efeitos que vão guiar a edição. Olhe a `som.png` e, na dúvida, o trecho de perto (`look referencias/<arquivo>.mp4 4.8-5.4` mostra os quadros com a faixa do som). Corrija o tipo na partitura quando o ouvido discordar; tire o que for respiração, plosiva ou ruído.
+
+Anote no `estilo` da partitura o padrão de som: quantos efeitos a cada 10 s, que tipo em que tipo de momento (corte, número, revelação, item de lista, CTA), quanto o som vem antes do corte, onde a trilha sobe, baixa ou para, e o nível dela em relação à fala.
+
 ## 3. Preencher a partitura
 
 Em `.mastercopy/analises/<nome>/partitura.json`, para cada tomada:
@@ -38,7 +46,7 @@ Grave a partitura. Diga à pessoa, em 4 a 6 linhas, o jeito do vídeo: o ritmo, 
 
 ## 4. Usar
 
-**Referência** → a edição segue o **jeito**, nunca o assunto: mesmo ritmo de corte, mesma proporção e posição de b-roll, mesmo estilo de texto e legenda, mesmos tipos de efeito nos mesmos tipos de momento (número, virada, prova, CTA). Ao editar (skill mastercopy), diga o que veio da referência. Se a referência contradiz o briefing do painel, o briefing vence; diga o conflito.
+**Referência** → a edição segue o **jeito**, nunca o assunto: mesmo ritmo de corte, mesma proporção e posição de b-roll, mesmo estilo de texto e legenda, mesmos tipos de efeito nos mesmos tipos de momento (número, virada, prova, CTA), a mesma dose e o mesmo adiantamento dos efeitos sonoros e a mesma curva de trilha (skill mastercopy, passos 6 e 7). Ao editar (skill mastercopy), diga o que veio da referência. Se a referência contradiz o briefing do painel, o briefing vence; diga o conflito.
 
 **Material** → ache o trecho útil pelas folhas e pela fala, e use só ele: `#t=in,out` no `<video>` (nunca corte o arquivo). O trecho entra no momento em que a fala diz o que ele mostra. Print, depoimento ou resultado real: o modelo de prova (skill mastercopy-motion). Áudio: na faixa de som certa.
 
